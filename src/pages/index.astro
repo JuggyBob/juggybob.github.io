@@ -53,9 +53,11 @@ const strip = [
     <HomeHero />
 
     <!-- ====================================================== showcase -->
-    <section class="showcase" id="showcase" data-carousel style={`--accent:${ironpulse.accent}`}>
-      <div class="wrap wrap-wide">
-        <div class="showcase__head">
+    <div class="showcase-scroll" data-showcase-scroll>
+      <section class="showcase" id="showcase" data-carousel style={`--accent:${ironpulse.accent}`}>
+        <div class="showcase__pin" data-showcase-pin>
+          <div class="wrap wrap-wide">
+            <div class="showcase__head">
           <div>
             <p class="eyebrow" data-reveal="rise">The collection</p>
             <h2 data-reveal="rise" style="--reveal-delay:60ms">Four products, one workshop.</h2>
@@ -71,14 +73,18 @@ const strip = [
           </div>
         </div>
 
-        <div class="showcase__stage" data-carousel-stage>
+        <div class="showcase__viewport" data-showcase-viewport>
+          <div class="showcase__stage" data-carousel-stage data-showcase-track>
           {
             projects.map((project, index) => (
               <article
                 class={`showcase__slide ${index === 0 ? 'is-active' : ''}`}
+                id={`showcase-panel-${project.slug}`}
+                role="tabpanel"
+                aria-labelledby={`showcase-tab-${project.slug}`}
                 data-carousel-slide
                 data-index={index}
-                aria-hidden={index === 0 ? 'false' : 'true'}
+                data-accent={project.accent}
                 style={`--accent:${project.accent};--accent-ink:${project.accentInk}`}
               >
                 <div class="showcase__copy">
@@ -165,15 +171,18 @@ const strip = [
               </article>
             ))
           }
+          </div>
         </div>
 
-        <div class="showcase__tabs" role="tablist" aria-label="Choose a project">
+        <div class="showcase__tabs" role="tablist" aria-label="Choose a project" aria-orientation="horizontal">
           {
             projects.map((project, index) => (
               <button
                 class={`showcase__tab ${index === 0 ? 'is-active' : ''}`}
+                id={`showcase-tab-${project.slug}`}
                 type="button"
                 role="tab"
+                aria-controls={`showcase-panel-${project.slug}`}
                 data-carousel-tab
                 data-index={index}
                 aria-selected={index === 0 ? 'true' : 'false'}
@@ -191,8 +200,10 @@ const strip = [
             ))
           }
         </div>
-      </div>
-    </section>
+          </div>
+        </div>
+      </section>
+    </div>
 
     <!-- ====================================================== directory -->
     <section class="section" id="apps">
@@ -223,12 +234,14 @@ const strip = [
           </button>
         </div>
 
-        <div class="project-grid" data-project-grid>
-          {
-            projects.map((project, index) => (
-              <ProjectCard project={project} variant={index === 0 ? 'wide' : 'default'} />
-            ))
-          }
+        <div class="project-grid-wrap" data-project-grid-wrap>
+          <div class="project-grid" data-project-grid>
+            {
+              projects.map((project, index) => (
+                <ProjectCard project={project} variant={index === 0 ? 'wide' : 'default'} />
+              ))
+            }
+          </div>
         </div>
       </div>
     </section>
@@ -399,12 +412,148 @@ const strip = [
 
 <style>
   /* --------------------------------------------------------- showcase */
+  .showcase-scroll {
+    position: relative;
+  }
   .showcase {
     position: relative;
     padding-block: clamp(3rem, 7vw, 5.5rem);
     border-block: 1px solid var(--line);
     background: var(--bg-2);
     overflow: hidden;
+  }
+
+  /* Pinned horizontal mode is added by the script only on wide, motion-safe
+     screens. Without it the viewport remains a native horizontal scroller. */
+  .showcase-scroll--pinned {
+    height: calc(100vh - var(--header-h, 4.5rem) + var(--showcase-distance, 0px));
+  }
+  .showcase--pinned {
+    position: sticky;
+    top: var(--header-h, 4.5rem);
+    height: calc(100vh - var(--header-h, 4.5rem));
+    padding-block: 0;
+    display: flex;
+    align-items: center;
+  }
+  .showcase--pinned .showcase__pin {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: 100%;
+    max-height: 100%;
+  }
+  .showcase--pinned .showcase__head {
+    margin-bottom: clamp(0.7rem, 1.4vw, 1.3rem);
+  }
+  .showcase--pinned .showcase__head h2 {
+    font-size: clamp(1.9rem, 3vw, 2.5rem);
+  }
+  .showcase--pinned .showcase__viewport {
+    overflow: hidden;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+  }
+  .showcase--pinned .showcase__stage {
+    height: 100%;
+    align-items: center;
+    will-change: transform;
+  }
+  .showcase--pinned .showcase__slide {
+    height: 100%;
+    align-content: center;
+    padding-block: clamp(0.9rem, 1.8vw, 1.5rem);
+  }
+  .showcase--pinned .showcase__phone {
+    width: clamp(195px, 16.5vw, 235px);
+  }
+  .showcase--pinned .showcase__tabs {
+    margin-top: clamp(0.7rem, 1.4vw, 1.3rem);
+    padding-top: 0.8rem;
+  }
+  @media (min-width: 981px) and (max-height: 840px) {
+    .showcase--pinned .showcase__head h2 {
+      font-size: clamp(1.6rem, 2.4vw, 2.2rem);
+    }
+    .showcase--pinned .showcase__phone {
+      width: 205px;
+    }
+    .showcase--pinned .showcase__mini {
+      width: 6rem;
+    }
+    .showcase--pinned .showcase__name {
+      font-size: clamp(1.5rem, 2.2vw, 2rem);
+    }
+    .showcase--pinned .showcase__body {
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+    .showcase--pinned .showcase__points {
+      gap: 0.35rem;
+      margin-top: 1rem;
+    }
+    .showcase--pinned .showcase__actions {
+      margin-top: 1.2rem;
+    }
+    .showcase--pinned .showcase__tab {
+      padding: 0.45rem 0.6rem;
+    }
+    .showcase--pinned .showcase__tab-icon {
+      width: 1.6rem;
+      height: 1.6rem;
+    }
+  }
+  @media (min-width: 981px) and (max-height: 790px) {
+    .showcase--pinned .showcase__phone {
+      width: 190px;
+    }
+    .showcase--pinned .showcase__head h2 {
+      font-size: 2rem;
+    }
+    .showcase--pinned .showcase__body {
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+    .showcase--pinned .showcase__points {
+      gap: 0.3rem;
+      margin-top: 0.85rem;
+    }
+    .showcase--pinned .showcase__actions {
+      margin-top: 1rem;
+    }
+    .showcase--pinned .showcase__tab {
+      padding: 0.4rem 0.55rem;
+    }
+    .showcase--pinned .showcase__tab-icon {
+      width: 1.5rem;
+      height: 1.5rem;
+    }
+  }
+  @media (min-width: 981px) and (max-height: 760px) {
+    .showcase--pinned .showcase__phone {
+      width: 175px;
+    }
+    .showcase--pinned .showcase__mini {
+      width: 5.25rem;
+      bottom: -1rem;
+    }
+    .showcase--pinned .showcase__body {
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+    .showcase--pinned .showcase__points {
+      gap: 0.28rem;
+      margin-top: 0.8rem;
+    }
+    .showcase--pinned .showcase__actions {
+      margin-top: 1rem;
+    }
+    .showcase--pinned .showcase__tabs {
+      margin-top: 0.5rem;
+      padding-top: 0.5rem;
+    }
   }
   .showcase__head {
     display: flex;
@@ -453,28 +602,54 @@ const strip = [
   .showcase__arrow:active {
     transform: scale(0.93);
   }
+  .showcase__arrow:disabled {
+    opacity: 0.32;
+    cursor: default;
+    pointer-events: none;
+  }
 
+  .showcase__viewport {
+    position: relative;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-2) transparent;
+  }
   .showcase__stage {
-    display: grid;
+    display: flex;
+    align-items: stretch;
   }
   .showcase__slide {
-    grid-area: 1 / 1;
+    flex: 0 0 100%;
+    min-width: 0;
     display: grid;
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
     gap: clamp(1.5rem, 4vw, 3.5rem);
     align-items: center;
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(16px);
-    transition:
-      opacity var(--dur-3) var(--ease),
-      transform var(--dur-4) var(--ease-out),
-      visibility var(--dur-3);
+    padding-block: clamp(1rem, 2vw, 1.75rem);
+    padding-inline: 1px;
+    scroll-snap-align: center;
   }
-  .showcase__slide.is-active {
-    opacity: 1;
-    visibility: visible;
-    transform: none;
+  @media (max-width: 980px) {
+    .showcase__viewport {
+      scrollbar-width: none;
+    }
+    .showcase__viewport::-webkit-scrollbar {
+      display: none;
+    }
+    .showcase .showcase__phone {
+      width: min(220px, 48vw);
+    }
+  }
+  @media (max-width: 520px) {
+    .showcase .showcase__phone {
+      width: min(175px, 46vw);
+    }
+    .showcase .showcase__mini {
+      width: 4.75rem;
+    }
   }
   .showcase__label {
     display: flex;
@@ -732,7 +907,11 @@ const strip = [
     color: color-mix(in srgb, var(--bg) 70%, transparent);
   }
 
+  .project-grid-wrap {
+    position: relative;
+  }
   .project-grid {
+    position: relative;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: clamp(0.9rem, 1.6vw, 1.3rem);
@@ -1138,94 +1317,418 @@ const strip = [
     revealables.forEach((element) => element.setAttribute('data-reveal', 'in'));
   }
 
-  // Project showcase carousel.
+  // Project showcase. On wide, motion-safe screens the section pins and the
+  // four slides become a horizontal track driven by normal vertical scroll.
+  // Everywhere else it stays a native scroll-snap carousel.
   const carousel = document.querySelector<HTMLElement>('[data-carousel]');
   if (carousel) {
+    const scrollRoot = document.querySelector<HTMLElement>('[data-showcase-scroll]');
+    const viewport = carousel.querySelector<HTMLElement>('[data-showcase-viewport]');
+    const track = carousel.querySelector<HTMLElement>('[data-showcase-track]');
     const slides = Array.from(carousel.querySelectorAll<HTMLElement>('[data-carousel-slide]'));
     const tabs = Array.from(carousel.querySelectorAll<HTMLButtonElement>('[data-carousel-tab]'));
     const counter = carousel.querySelector<HTMLElement>('[data-carousel-counter]');
-    let index = 0;
+    const prev = carousel.querySelector<HTMLButtonElement>('[data-carousel-prev]');
+    const next = carousel.querySelector<HTMLButtonElement>('[data-carousel-next]');
+    const tabList = carousel.querySelector<HTMLElement>('.showcase__tabs');
+    const header = document.querySelector<HTMLElement>('[data-header]');
+    const pinQuery = window.matchMedia('(min-width: 981px)');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-    const show = (next: number) => {
-      index = (next + slides.length) % slides.length;
-      slides.forEach((slide, i) => {
-        const active = i === index;
-        slide.classList.toggle('is-active', active);
-        slide.setAttribute('aria-hidden', String(!active));
-      });
-      tabs.forEach((tab, i) => {
-        const active = i === index;
-        tab.classList.toggle('is-active', active);
-        tab.setAttribute('aria-selected', String(active));
-        tab.tabIndex = active ? 0 : -1;
-      });
-      if (counter) {
-        counter.textContent = `${String(index + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
-      }
-      const accent = slides[index]?.dataset.accent;
-      if (accent) carousel.style.setProperty('--accent', accent);
-    };
+    if (scrollRoot && viewport && track && slides.length) {
+      let index = 0;
+      let pinned = false;
+      let start = 0;
+      let distance = 0;
+      let maxX = 0;
+      let headerHeight = 72;
+      let frame = 0;
+      let resizeFrame = 0;
 
-    slides.forEach((slide) => {
-      const accent = slide.getAttribute('style')?.match(/--accent:\s*([^;]+)/)?.[1];
-      if (accent) slide.dataset.accent = accent.trim();
-    });
-    const initial = slides[0]?.dataset.accent;
-    if (initial) carousel.style.setProperty('--accent', initial);
+      const slideStep = () => slides[0]?.getBoundingClientRect().width || viewport.clientWidth || 1;
 
-    carousel.querySelector('[data-carousel-prev]')?.addEventListener('click', () => show(index - 1));
-    carousel.querySelector('[data-carousel-next]')?.addEventListener('click', () => show(index + 1));
-    tabs.forEach((tab, i) => tab.addEventListener('click', () => show(i)));
+      const setHeaderHeight = () => {
+        headerHeight = header ? header.getBoundingClientRect().height : 72;
+        document.documentElement.style.setProperty('--header-h', `${headerHeight}px`);
+      };
 
-    carousel.addEventListener('keydown', (event) => {
-      if (event.key === 'ArrowRight') {
+      const setActive = (nextIndex: number) => {
+        index = Math.max(0, Math.min(slides.length - 1, nextIndex));
+        slides.forEach((slide, i) => {
+          const active = i === index;
+          slide.classList.toggle('is-active', active);
+          if (active) {
+            slide.removeAttribute('aria-hidden');
+            slide.removeAttribute('inert');
+          } else {
+            slide.setAttribute('aria-hidden', 'true');
+            slide.setAttribute('inert', '');
+          }
+        });
+        tabs.forEach((tab, i) => {
+          const active = i === index;
+          tab.classList.toggle('is-active', active);
+          tab.setAttribute('aria-selected', String(active));
+          tab.tabIndex = active ? 0 : -1;
+        });
+        if (counter) {
+          counter.textContent = `${String(index + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+        }
+        const accent = slides[index]?.dataset.accent;
+        if (accent) carousel.style.setProperty('--accent', accent);
+        if (prev) prev.disabled = index === 0;
+        if (next) next.disabled = index === slides.length - 1;
+      };
+
+      const update = () => {
+        frame = 0;
+        if (!pinned || !distance) return;
+        // Re-read the wrapper position so a late font/image layout shift cannot
+        // leave the track out of step with the pin.
+        start = scrollRoot.getBoundingClientRect().top + window.scrollY - headerHeight;
+        const progress = Math.max(0, Math.min(1, (window.scrollY - start) / distance));
+        track.style.transform = `translate3d(${(-progress * maxX).toFixed(2)}px, 0, 0)`;
+        const nextIndex = Math.round(progress * (slides.length - 1));
+        if (nextIndex !== index) setActive(nextIndex);
+      };
+
+      const requestUpdate = () => {
+        if (!pinned || frame) return;
+        frame = requestAnimationFrame(update);
+      };
+
+      const measure = () => {
+        setHeaderHeight();
+        if (!pinned) return;
+        track.style.transform = '';
+        viewport.scrollLeft = 0;
+        maxX = Math.max(0, slideStep() * (slides.length - 1));
+        distance = maxX;
+        scrollRoot.style.setProperty('--showcase-distance', `${distance}px`);
+        const wrapperTop = scrollRoot.getBoundingClientRect().top + window.scrollY;
+        start = wrapperTop - headerHeight;
+        update();
+      };
+
+      const goTo = (target: number) => {
+        const clamped = Math.max(0, Math.min(slides.length - 1, target));
+        setActive(clamped);
+        const behavior = reduceMotion.matches ? 'auto' : 'smooth';
+        if (pinned) {
+          if (!distance) return;
+          const liveStart = scrollRoot.getBoundingClientRect().top + window.scrollY - headerHeight;
+          window.scrollTo({
+            top: liveStart + (clamped / (slides.length - 1)) * distance,
+            behavior,
+          });
+        } else {
+          viewport.scrollTo({ left: clamped * slideStep(), behavior });
+        }
+      };
+
+      // Native fallback: keep the controls in sync while the user swipes.
+      viewport.addEventListener(
+        'scroll',
+        () => {
+          if (pinned) return;
+          const width = slideStep();
+          const nextIndex = Math.round(viewport.scrollLeft / width);
+          if (nextIndex !== index) setActive(nextIndex);
+        },
+        { passive: true }
+      );
+
+      prev?.addEventListener('click', () => goTo(index - 1));
+      next?.addEventListener('click', () => goTo(index + 1));
+      tabs.forEach((tab, i) => tab.addEventListener('click', () => goTo(i)));
+
+      tabList?.addEventListener('keydown', (event) => {
+        if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
         event.preventDefault();
-        show(index + 1);
-      }
-      if (event.key === 'ArrowLeft') {
-        event.preventDefault();
-        show(index - 1);
-      }
-    });
+        const target =
+          event.key === 'Home'
+            ? 0
+            : event.key === 'End'
+              ? slides.length - 1
+              : index + (event.key === 'ArrowRight' ? 1 : -1);
+        const clamped = Math.max(0, Math.min(slides.length - 1, target));
+        goTo(clamped);
+        tabs[clamped]?.focus({ preventScroll: true });
+      });
 
-    let startX: number | null = null;
-    carousel.addEventListener(
-      'touchstart',
-      (event) => {
-        startX = event.changedTouches[0]?.clientX ?? null;
-      },
-      { passive: true }
-    );
-    carousel.addEventListener(
-      'touchend',
-      (event) => {
-        if (startX === null) return;
-        const delta = (event.changedTouches[0]?.clientX ?? startX) - startX;
-        if (Math.abs(delta) > 56) show(index + (delta < 0 ? 1 : -1));
-        startX = null;
-      },
-      { passive: true }
-    );
+      const setMode = () => {
+        const shouldPin = pinQuery.matches && !reduceMotion.matches;
+        if (shouldPin === pinned) {
+          if (pinned) {
+            measure();
+          } else {
+            viewport.scrollTo({ left: index * slideStep(), behavior: 'auto' });
+          }
+          return;
+        }
+
+        pinned = shouldPin;
+        carousel.classList.toggle('showcase--pinned', pinned);
+        scrollRoot.classList.toggle('showcase-scroll--pinned', pinned);
+
+        if (pinned) {
+          viewport.scrollLeft = 0;
+          measure();
+        } else {
+          track.style.transform = '';
+          scrollRoot.style.removeProperty('--showcase-distance');
+          viewport.scrollTo({ left: index * slideStep(), behavior: 'auto' });
+        }
+        setActive(index);
+      };
+
+      window.addEventListener('scroll', requestUpdate, { passive: true });
+      window.addEventListener('resize', () => {
+        if (resizeFrame) return;
+        resizeFrame = requestAnimationFrame(() => {
+          resizeFrame = 0;
+          setMode();
+        });
+      });
+      pinQuery.addEventListener('change', setMode);
+      reduceMotion.addEventListener('change', setMode);
+      if ('fonts' in document) {
+        document.fonts.ready.then(() => {
+          if (pinned) measure();
+        });
+      }
+
+      setActive(0);
+      setMode();
+    }
   }
 
-  // Platform filter.
+  // Platform filter. Cards that leave are lifted out of the grid flow and
+  // faded at their old position, the survivors FLIP to their new cells, and
+  // entering cards fade in. The latest click wins while an animation runs.
   const filterRoot = document.querySelector<HTMLElement>('[data-filter]');
   const grid = document.querySelector<HTMLElement>('[data-project-grid]');
-  if (filterRoot && grid) {
+  const gridWrap = document.querySelector<HTMLElement>('[data-project-grid-wrap]');
+  const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (filterRoot && grid && gridWrap) {
     const buttons = Array.from(filterRoot.querySelectorAll<HTMLButtonElement>('[data-filter-value]'));
     const cards = Array.from(grid.querySelectorAll<HTMLElement>('[data-project-card]'));
+    let current = 'All';
+    let running = false;
+    let queued: string | null = null;
+
+    const matches = (card: HTMLElement, value: string) =>
+      value === 'All' || card.dataset.platform === value;
+
+    const setPressed = (value: string) => {
+      buttons.forEach((button) => {
+        const active = button.dataset.filterValue === value;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+    };
+
+    const clearVisual = (card: HTMLElement) => {
+      card.style.removeProperty('position');
+      card.style.removeProperty('left');
+      card.style.removeProperty('top');
+      card.style.removeProperty('width');
+      card.style.removeProperty('height');
+      card.style.removeProperty('margin');
+      card.style.removeProperty('z-index');
+      card.style.removeProperty('pointer-events');
+      card.style.removeProperty('opacity');
+      card.style.removeProperty('transform');
+      card.style.removeProperty('transform-origin');
+    };
+
+    const setHidden = (card: HTMLElement, hidden: boolean) => {
+      card.classList.toggle('is-hidden', hidden);
+      if (hidden) {
+        card.setAttribute('aria-hidden', 'true');
+        card.setAttribute('inert', '');
+      } else {
+        card.removeAttribute('aria-hidden');
+        card.removeAttribute('inert');
+      }
+    };
+
+    const finish = (value: string) => {
+      running = false;
+      const next = queued;
+      queued = null;
+      if (next && next !== value) apply(next);
+    };
+
+    const apply = (value: string) => {
+      if (running) {
+        queued = value;
+        return;
+      }
+      running = true;
+      current = value;
+      setPressed(value);
+
+      const visibleBefore = cards.filter((card) => !card.classList.contains('is-hidden'));
+      const first = new Map<HTMLElement, DOMRect>();
+      visibleBefore.forEach((card) => first.set(card, card.getBoundingClientRect()));
+      const heightBefore = gridWrap.offsetHeight;
+
+      const nextVisible = cards.filter((card) => matches(card, value));
+      const leaving = visibleBefore.filter((card) => !nextVisible.includes(card));
+      const entering = nextVisible.filter((card) => !visibleBefore.includes(card));
+      const staying = visibleBefore.filter((card) => nextVisible.includes(card));
+
+      if (reduceMotionQuery.matches) {
+        cards.forEach((card) => {
+          setHidden(card, !matches(card, value));
+          clearVisual(card);
+        });
+        finish(value);
+        return;
+      }
+
+      const gridRect = grid.getBoundingClientRect();
+
+      // Leaving cards keep their old geometry but stop occupying grid cells,
+      // so the survivors can move into the freed space immediately.
+      leaving.forEach((card) => {
+        const rect = first.get(card);
+        if (!rect) return;
+        card.setAttribute('inert', '');
+        card.setAttribute('aria-hidden', 'true');
+        card.style.position = 'absolute';
+        card.style.left = `${rect.left - gridRect.left}px`;
+        card.style.top = `${rect.top - gridRect.top}px`;
+        card.style.width = `${rect.width}px`;
+        card.style.height = `${rect.height}px`;
+        card.style.margin = '0';
+        card.style.zIndex = '0';
+        card.style.pointerEvents = 'none';
+      });
+
+      // Entering cards take their final place in the layout, but start
+      // invisible so they cannot flash before their animation begins.
+      entering.forEach((card) => {
+        card.classList.remove('is-hidden');
+        // Keep the entering card out of the tab order until its animation
+        // finishes; aria-hidden content must not contain focusable links.
+        card.setAttribute('inert', '');
+        card.setAttribute('aria-hidden', 'true');
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(12px) scale(0.985)';
+      });
+
+      // Force the new grid layout before measuring the destinations.
+      void grid.offsetHeight;
+      const heightAfter = gridWrap.offsetHeight;
+
+      const animations: Animation[] = [];
+
+      staying.forEach((card) => {
+        const before = first.get(card);
+        if (!before) return;
+        const after = card.getBoundingClientRect();
+        const dx = before.left - after.left;
+        const dy = before.top - after.top;
+        const sx = after.width ? before.width / after.width : 1;
+        const sy = after.height ? before.height / after.height : 1;
+        if (
+          Math.abs(dx) < 0.5 &&
+          Math.abs(dy) < 0.5 &&
+          Math.abs(sx - 1) < 0.01 &&
+          Math.abs(sy - 1) < 0.01
+        ) {
+          return;
+        }
+        animations.push(
+          card.animate(
+            [
+              {
+                transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`,
+                transformOrigin: 'top left',
+              },
+              { transform: 'none', transformOrigin: 'top left' },
+            ],
+            { duration: 420, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }
+          )
+        );
+      });
+
+      leaving.forEach((card) => {
+        animations.push(
+          card.animate(
+            [
+              { opacity: 1, transform: 'none' },
+              { opacity: 0, transform: 'translateY(-6px) scale(0.985)' },
+            ],
+            {
+              duration: 240,
+              easing: 'cubic-bezier(0.4, 0, 1, 1)',
+              fill: 'forwards',
+            }
+          )
+        );
+      });
+
+      entering.forEach((card, index) => {
+        animations.push(
+          card.animate(
+            [
+              { opacity: 0, transform: 'translateY(12px) scale(0.985)' },
+              { opacity: 1, transform: 'none' },
+            ],
+            {
+              duration: 380,
+              delay: 60 + index * 45,
+              easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+              fill: 'both',
+            }
+          )
+        );
+      });
+
+      // Animate the wrapper height, not the grid itself: changing the grid's
+      // row height mid-FLIP would stretch the cards. The wrapper keeps their
+      // final geometry stable and only controls how much space the section
+      // occupies while the cards move.
+      if (Math.abs(heightAfter - heightBefore) > 1) {
+        gridWrap.style.overflow = 'clip';
+        animations.push(
+          gridWrap.animate(
+            [{ height: `${heightBefore}px` }, { height: `${heightAfter}px` }],
+            { duration: 420, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }
+          )
+        );
+      }
+
+      Promise.all(animations.map((animation) => animation.finished.catch(() => {}))).then(() => {
+        leaving.forEach((card) => {
+          setHidden(card, true);
+          clearVisual(card);
+        });
+        entering.forEach((card) => {
+          setHidden(card, false);
+          clearVisual(card);
+        });
+        staying.forEach((card) => {
+          setHidden(card, false);
+          clearVisual(card);
+        });
+        // Drop the forwards fill only after the final classes are in place.
+        animations.forEach((animation) => animation.cancel());
+        gridWrap.style.removeProperty('overflow');
+        finish(value);
+      });
+    };
+
     buttons.forEach((button) => {
       button.addEventListener('click', () => {
         const value = button.dataset.filterValue ?? 'All';
-        buttons.forEach((other) => {
-          const active = other === button;
-          other.classList.toggle('is-active', active);
-          other.setAttribute('aria-pressed', String(active));
-        });
-        cards.forEach((card) => {
-          const show = value === 'All' || card.dataset.platform === value;
-          card.classList.toggle('is-hidden', !show);
-        });
+        if (value === current && !running) return;
+        setPressed(value);
+        apply(value);
       });
     });
   }

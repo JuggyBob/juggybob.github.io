@@ -5,6 +5,7 @@ import PreviewCard from './PreviewCard.astro';
 import { bySlug } from '../data/projects';
 
 const ironpulse = bySlug('ironpulse');
+const calcsuite = bySlug('calcsuite');
 const hunter = bySlug('discount-hunter');
 ---
 
@@ -57,22 +58,32 @@ const hunter = bySlug('discount-hunter');
 
     <div class="hero__scene" data-reveal="depth" style="--reveal-delay:100ms" data-scene>
       <div class="hero__phones">
-        <div class="hero__item hero__item--ip" data-parallax="0.06">
+        <a
+          class="hero__item hero__item--ip"
+          href={`/apps/${ironpulse.slug}/`}
+          data-parallax="0.06"
+          aria-label={`Open ${ironpulse.name} — the workout logger`}
+        >
           <PhoneFrame
             src="/img/ironpulse/dashboard.webp"
             alt="The IronPulse home dashboard: today's workout, the weekly plan and the last seven days."
             loading="eager"
             sizes="(max-width: 980px) 46vw, 250px"
           />
-        </div>
-        <div class="hero__item hero__item--cs" data-parallax="0.1">
+        </a>
+        <a
+          class="hero__item hero__item--cs"
+          href={`/apps/${calcsuite.slug}/`}
+          data-parallax="0.1"
+          aria-label={`Open ${calcsuite.name} — the mathematics toolkit`}
+        >
           <PhoneFrame
             src="/img/calcsuite/scientific.webp"
             alt="The Calculator Suite scientific calculator evaluating sin(30) plus 2 to the power 10."
             loading="eager"
             sizes="(max-width: 980px) 40vw, 215px"
           />
-        </div>
+        </a>
       </div>
 
       <div class="hero__item hero__item--dh" data-parallax="0.14">
@@ -182,7 +193,7 @@ const hunter = bySlug('discount-hunter');
   }
   .hero__item {
     position: absolute;
-    will-change: transform;
+    will-change: transform, translate;
   }
   .hero__item--ip {
     left: 0;
@@ -206,6 +217,20 @@ const hunter = bySlug('discount-hunter');
     transform: rotate(-1.5deg);
   }
 
+  /* The two phone previews are links to their product pages. The outline
+     follows the device silhouette instead of the rectangular hit box. */
+  .hero__item--ip,
+  .hero__item--cs {
+    display: block;
+    border-radius: 2.6rem;
+  }
+  .hero__item--ip:focus-visible,
+  .hero__item--cs:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 7px;
+    border-radius: 2.6rem;
+  }
+
   /* CodeScope is a Windows application, so it is shown in a desktop window
      rather than a phone. */
   .hero__scope {
@@ -221,6 +246,7 @@ const hunter = bySlug('discount-hunter');
     background: var(--surface);
     box-shadow: var(--shadow-3);
     transform: rotate(1.5deg);
+    will-change: transform, translate;
     transition:
       transform var(--dur-3) var(--ease-out),
       border-color var(--dur-2) var(--ease);
@@ -391,45 +417,117 @@ const hunter = bySlug('discount-hunter');
 
 <script>
   // A gentle pointer-driven drift for the hero composition on desktop only.
+  //
+  // The parallax offset is written to the independent `translate` property,
+  // never to `transform`: the CSS rotations (and the CodeScope hover
+  // transition) keep working untouched. A single requestAnimationFrame loop
+  // eases towards the pointer target and eases back to exactly zero on leave.
   const scene = document.querySelector<HTMLElement>('[data-scene]');
   const canHover = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const wideEnough = window.matchMedia('(min-width: 981px)');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  if (scene && canHover.matches && !reduceMotion.matches) {
-    const layers = Array.from(scene.querySelectorAll<HTMLElement>('[data-parallax]'));
-    let raf = 0;
-    let tx = 0;
-    let ty = 0;
+  if (scene) {
+    const layers = Array.from(scene.querySelectorAll<HTMLElement>('[data-parallax]')).map(
+      (layer) => ({
+        layer,
+        depth: Number(layer.dataset.parallax || '0.06'),
+      })
+    );
 
-    const apply = () => {
-      layers.forEach((layer) => {
-        const depth = Number(layer.dataset.parallax || '0.06');
-        layer.style.setProperty(
-          'transform',
-          `translate3d(${(-tx * depth * 26).toFixed(2)}px, ${(-ty * depth * 18).toFixed(2)}px, 0)`
-        );
+    let targetX = 0;
+    let targetY = 0;
+    let currentX = 0;
+    let currentY = 0;
+    let raf = 0;
+    let last = 0;
+
+    const active = () => canHover.matches && wideEnough.matches && !reduceMotion.matches;
+
+    const setTranslate = () => {
+      layers.forEach(({ layer, depth }) => {
+        const x = -currentX * depth * 140;
+        const y = -currentY * depth * 90;
+        layer.style.translate = `${x.toFixed(2)}px ${y.toFixed(2)}px`;
       });
+    };
+
+    const reset = () => {
+      targetX = 0;
+      targetY = 0;
+      currentX = 0;
+      currentY = 0;
+      if (raf) cancelAnimationFrame(raf);
       raf = 0;
+      layers.forEach(({ layer }) => layer.style.removeProperty('translate'));
+    };
+
+    const tick = (now: number) => {
+      const delta = Math.min(64, Math.max(16, now - last));
+      last = now;
+
+      // Frame-rate independent exponential smoothing. The 110ms time constant
+      // makes the movement gradual without feeling laggy.
+      const factor = 1 - Math.exp(-delta / 110);
+      currentX += (targetX - currentX) * factor;
+      currentY += (targetY - currentY) * factor;
+
+      // Snap when the remaining offset is well below a visible pixel.
+      if (Math.abs(targetX - currentX) < 0.006) currentX = targetX;
+      if (Math.abs(targetY - currentY) < 0.006) currentY = targetY;
+
+      setTranslate();
+
+      if (currentX !== targetX || currentY !== targetY) {
+        raf = requestAnimationFrame(tick);
+        return;
+      }
+
+      raf = 0;
+      // Exact zero on leave; keep a settled pointer target otherwise.
+      if (targetX === 0 && targetY === 0) {
+        layers.forEach(({ layer }) => {
+          layer.style.translate = '0px 0px';
+        });
+      }
+    };
+
+    const kick = () => {
+      if (!active()) return;
+      if (!raf) {
+        last = performance.now();
+        raf = requestAnimationFrame(tick);
+      }
     };
 
     scene.addEventListener(
       'pointermove',
       (event) => {
+        if (!active()) return;
         const rect = scene.getBoundingClientRect();
-        tx = (event.clientX - rect.left) / rect.width - 0.5;
-        ty = (event.clientY - rect.top) / rect.height - 0.5;
-        if (!raf) raf = requestAnimationFrame(apply);
+        targetX = (event.clientX - rect.left) / rect.width - 0.5;
+        targetY = (event.clientY - rect.top) / rect.height - 0.5;
+        kick();
       },
       { passive: true }
     );
+
     scene.addEventListener(
       'pointerleave',
       () => {
-        tx = 0;
-        ty = 0;
-        if (!raf) raf = requestAnimationFrame(apply);
+        if (!active()) return;
+        targetX = 0;
+        targetY = 0;
+        kick();
       },
       { passive: true }
     );
+
+    const onChange = () => {
+      if (!active()) reset();
+    };
+    canHover.addEventListener('change', onChange);
+    wideEnough.addEventListener('change', onChange);
+    reduceMotion.addEventListener('change', onChange);
   }
 </script>

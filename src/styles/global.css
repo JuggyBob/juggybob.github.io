@@ -136,6 +136,9 @@ html {
 }
 body {
   background: var(--bg);
+  /* Keep the negative-z ambient inside the body's stacking context so the
+     fields paint above the body background but behind every page element. */
+  isolation: isolate;
   color: var(--text);
   font-family: var(--font-sans);
   font-size: 1rem;
@@ -409,7 +412,6 @@ h3 {
 [data-reveal='in'] {
   opacity: 1;
   transform: none;
-  clip-path: inset(0 0 0 0);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -475,11 +477,12 @@ h3 {
 .ambient__field {
   position: absolute;
   filter: blur(80px);
-  will-change: transform;
-  opacity: 0.55;
+  will-change: transform, opacity;
+  --ambient-opacity: 0.55;
+  opacity: var(--ambient-opacity);
 }
 [data-theme='light'] .ambient__field {
-  opacity: 0.5;
+  --ambient-opacity: 0.5;
 }
 .ambient__field--1 {
   width: 62rem;
@@ -494,7 +497,9 @@ h3 {
     rgba(47, 63, 158, 0.12) 38%,
     rgba(47, 63, 158, 0) 48%
   );
-  animation: drift-1 46s ease-in-out infinite alternate;
+  animation:
+    drift-1 38s ease-in-out -14s infinite alternate,
+    breathe-1 23s ease-in-out -11s infinite alternate;
 }
 .ambient__field--2 {
   width: 54rem;
@@ -509,7 +514,9 @@ h3 {
     rgba(15, 92, 57, 0.11) 37%,
     rgba(15, 92, 57, 0) 47%
   );
-  animation: drift-2 58s ease-in-out infinite alternate;
+  animation:
+    drift-2 46s ease-in-out -31s infinite alternate,
+    breathe-2 29s ease-in-out -5s infinite alternate;
 }
 .ambient__field--3 {
   width: 58rem;
@@ -524,7 +531,9 @@ h3 {
     rgba(69, 42, 125, 0.11) 36%,
     rgba(69, 42, 125, 0) 46%
   );
-  animation: drift-3 67s ease-in-out infinite alternate;
+  animation:
+    drift-3 54s ease-in-out -9s infinite alternate,
+    breathe-3 31s ease-in-out -19s infinite alternate;
 }
 .ambient__field--4 {
   width: 46rem;
@@ -539,7 +548,9 @@ h3 {
     rgba(11, 79, 86, 0.11) 37%,
     rgba(11, 79, 86, 0) 47%
   );
-  animation: drift-4 53s ease-in-out infinite alternate;
+  animation:
+    drift-4 42s ease-in-out -23s infinite alternate,
+    breathe-4 26s ease-in-out -9s infinite alternate;
 }
 [data-theme='light'] .ambient__field--1 {
   background: radial-gradient(
@@ -594,7 +605,7 @@ h3 {
   );
   filter: blur(50px);
   opacity: 0.5;
-  animation: beam-sweep 120s ease-in-out infinite alternate;
+  animation: beam-sweep 96s ease-in-out -24s infinite alternate;
 }
 [data-theme='light'] .ambient__beam {
   opacity: 0.65;
@@ -617,7 +628,7 @@ h3 {
     transform: translate3d(0, 0, 0) scale(1);
   }
   to {
-    transform: translate3d(11rem, 7rem, 0) scale(1.18);
+    transform: translate3d(17rem, 10rem, 0) scale(1.22);
   }
 }
 @keyframes drift-2 {
@@ -625,7 +636,7 @@ h3 {
     transform: translate3d(0, 0, 0) scale(1.14);
   }
   to {
-    transform: translate3d(-13rem, 10rem, 0) scale(0.92);
+    transform: translate3d(-18rem, 13rem, 0) scale(0.9);
   }
 }
 @keyframes drift-3 {
@@ -633,7 +644,7 @@ h3 {
     transform: translate3d(0, 0, 0) scale(0.92);
   }
   to {
-    transform: translate3d(15rem, -9rem, 0) scale(1.22);
+    transform: translate3d(20rem, -13rem, 0) scale(1.26);
   }
 }
 @keyframes drift-4 {
@@ -641,7 +652,39 @@ h3 {
     transform: translate3d(0, 0, 0) scale(1.08);
   }
   to {
-    transform: translate3d(-9rem, -13rem, 0) scale(0.95);
+    transform: translate3d(-14rem, -17rem, 0) scale(0.9);
+  }
+}
+@keyframes breathe-1 {
+  from {
+    opacity: calc(var(--ambient-opacity) * 0.78);
+  }
+  to {
+    opacity: var(--ambient-opacity);
+  }
+}
+@keyframes breathe-2 {
+  from {
+    opacity: calc(var(--ambient-opacity) * 0.72);
+  }
+  to {
+    opacity: var(--ambient-opacity);
+  }
+}
+@keyframes breathe-3 {
+  from {
+    opacity: calc(var(--ambient-opacity) * 0.82);
+  }
+  to {
+    opacity: var(--ambient-opacity);
+  }
+}
+@keyframes breathe-4 {
+  from {
+    opacity: calc(var(--ambient-opacity) * 0.75);
+  }
+  to {
+    opacity: var(--ambient-opacity);
   }
 }
 @keyframes beam-sweep {
@@ -650,18 +693,6 @@ h3 {
   }
   to {
     transform: translate3d(5%, -3%, 0) rotate(5deg);
-  }
-}
-
-/* Scroll-linked drift, where the browser supports it. */
-@supports (animation-timeline: scroll()) {
-  .ambient__field--1 {
-    animation-timeline: scroll(root);
-    animation-range: 0% 100%;
-  }
-  .ambient__field--3 {
-    animation-timeline: scroll(root);
-    animation-range: 0% 100%;
   }
 }
 

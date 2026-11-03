@@ -126,7 +126,7 @@ export const projects: Project[] = [
     icon: '/img/ironpulse/icon.png',
     repo: 'https://github.com/JuggyBob/IronPulse',
     releases: 'https://github.com/JuggyBob/IronPulse/releases/latest',
-    version: '2.0.1',
+    version: '3.0.0',
     released: '21 October 2026',
     license: 'CC BY-NC-SA 4.0',
     licenseUrl: 'https://github.com/JuggyBob/IronPulse/blob/main/LICENSE',
@@ -153,7 +153,7 @@ export const projects: Project[] = [
     },
     facts: [
       { label: 'Platform', value: 'Android 7.1+ (API 24)' },
-      { label: 'Latest release', value: 'v2.0.1' },
+      { label: 'Latest release', value: 'v3.0.0' },
       { label: 'Package size', value: '≈ 20 MB' },
       { label: 'Licence', value: 'CC BY-NC-SA 4.0' },
       { label: 'Architecture', value: 'MVVM · Compose → ViewModel → Repository → Room' },
