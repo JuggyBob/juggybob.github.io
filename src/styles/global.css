@@ -764,7 +764,9 @@ a.stars:focus-visible {
   flex-direction: column;
   align-items: center;
   gap: 0.5rem;
-  width: 6rem;
+  width: 100%;
+  max-width: 6rem;
+  min-width: 0;
   color: var(--muted);
 }
 .icon-tile img {
@@ -957,7 +959,6 @@ a.stars:focus-visible {
   border: 1px solid var(--line);
   background: var(--line);
 }
-.share-bar > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 .share-bar a,
 .share-bar span {
   display: flex;
@@ -1076,10 +1077,12 @@ a.stars:focus-visible {
 /* ---------------------------------------------------------------- get it */
 .getit {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1px;
 }
 .getit__main,
 .getit__side {
+  min-width: 0;
   padding: 1.5rem;
 }
 .getit__main h3,
@@ -1219,6 +1222,7 @@ a.stars:focus-visible {
 }
 @media (max-width: 639px) {
   :root { --gutter: 1.25rem; }
+  .share-bar > :last-child:nth-child(odd) { grid-column: 1 / -1; }
   .hero-wordmark { white-space: normal; }
   .galaxy__arm:nth-child(n + 4) { display: none; }
   .galaxy__rig { --far: -60vmax; }
@@ -1226,7 +1230,6 @@ a.stars:focus-visible {
   .project-hero__actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .project-hero__actions .btn { width: 100%; }
   .project-hero__actions .btn--primary { grid-column: 1 / -1; }
-  .project-hero__actions > :last-child:nth-child(odd),
   .project-hero__actions > :last-child:nth-child(even) { grid-column: 1 / -1; }
   .project-hero__meta > span:nth-child(even) { display: none; }
   .badge { font-size: 0.59375rem; }
