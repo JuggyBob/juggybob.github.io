@@ -139,6 +139,7 @@ const jsonLd = JSON.stringify({
         } catch {}
       };
       let cooldown = Number(cache.__cooldownUntil) || 0;
+      const firstVisit = Object.keys(cache).length === 0;
 
       const paint = (repo: string, count: number) => {
         const formatted = count >= 1000 ? `${(count / 1000).toFixed(1)}k` : String(count);
@@ -203,6 +204,9 @@ const jsonLd = JSON.stringify({
           .filter((value): value is string => Boolean(value))
       )];
       const run = async () => {
+        // On the first visit the build-time snapshot is authoritative. Refresh
+        // only for returning visitors or when a snapshot could not be built.
+        if (firstVisit && !document.querySelector('.stars__value[aria-busy="true"]')) return;
         if (Date.now() < cooldown) {
           repos.forEach(settleUnavailable);
           return;
