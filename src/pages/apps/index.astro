@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SectionFrame from '../../components/SectionFrame.astro';
+import AppCard from '../../components/AppCard.astro';
+import FinalCta from '../../components/FinalCta.astro';
+import { projects } from '../../data/projects';
+import { site } from '../../data/site';
+---
+
+<BaseLayout
+  title={`Projects — ${site.name}`}
+  description="All nine projects by Ivan (JuggyBob): Android apps, Windows media and analysis tools, and Rust developer utilities."
+>
+  <SectionFrame index="00" label="Project index" note={`${projects.length} projects`}>
+    <div class="apps-intro">
+      <div>
+        <h1 class="font-display">Everything I have <em class="font-serif">built</em>.</h1>
+        <p class="lede" style="margin-top:1.5rem">
+          Nine independent projects, each with its own repository, release history and issue tracker. Select a card to read the full presentation.
+        </p>
+      </div>
+    </div>
+    <div class="app-grid" style="margin-top:3rem">
+      {projects.map((project) => <AppCard project={project} />)}
+    </div>
+  </SectionFrame>
+
+  <SectionFrame index="01" label="By category" note="Android · Windows · developer tools">
+    <div class="feature-grid" data-reveal-group>
+      <div class="feature-cell" data-reveal><p class="hud-label text-faint">Android</p><h3 style="margin-top:1rem">Apps</h3><p>IronPulse, Calculator Suite and Discount Hunter.</p></div>
+      <div class="feature-cell" data-reveal><p class="hud-label text-faint">Windows</p><h3 style="margin-top:1rem">Desktop</h3><p>CodeScope and PixelForge.</p></div>
+      <div class="feature-cell" data-reveal><p class="hud-label text-faint">Rust & Python</p><h3 style="margin-top:1rem">Developer tools</h3><p>AndroidForge, Decouple Anything, Repro Anything and Polymath.</p></div>
+    </div>
+  </SectionFrame>
+
+  <SectionFrame index="02" label="Start exploring" note="Free and open source">
+    <FinalCta />
+  </SectionFrame>
+</BaseLayout>

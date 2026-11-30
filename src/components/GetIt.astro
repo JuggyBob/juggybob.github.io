@@ -1,0 +1,85 @@
+---
+import type { Project } from '../data/projects';
+
+const { project } = Astro.props as { project: Project };
+
+const label =
+  project.kind === 'app'
+    ? 'Install the Android app'
+    : project.kind === 'desktop'
+      ? 'Download for Windows'
+      : project.kind === 'cli'
+        ? 'Install or build from source'
+        : 'Run the harness locally';
+
+const body =
+  project.kind === 'app'
+    ? 'The published APK and its checksum are attached to the GitHub release. The repository also contains the full source, documentation and issue tracker.'
+    : project.kind === 'desktop'
+      ? 'Windows builds are published on GitHub with checksums. The repository contains the source, architecture notes and supported-format documentation.'
+      : project.kind === 'cli'
+        ? 'The source, contracts and MCP documentation live in the repository. Where a crate is published, it is linked below; otherwise build from the checked-out source.'
+        : 'There is no installer and no graphical interface. Clone the repository, start an OpenAI-compatible local model server and run one of the Python suites.';
+
+const checks =
+  project.kind === 'app'
+    ? ['No account', 'No tracking', 'Checksums published']
+    : project.kind === 'desktop'
+      ? ['Runs locally', 'No account', 'Checksums published']
+      : ['Local-first', 'No hosted service', 'Source available'];
+---
+
+<div class="getit">
+  <div class="getit__main" data-reveal>
+    <p class="hud-label text-accent">Get it</p>
+    <h3>{label}</h3>
+    <p>{body}</p>
+    <ul class="getit__checks">
+      {
+        checks.map((check) => (
+          <li>
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="var(--app-ink, var(--accent-ink))" stroke-width="2" aria-hidden="true">
+              <path d="m3 8 3 3 7-7" />
+            </svg>
+            {check}
+          </li>
+        ))
+      }
+    </ul>
+    {project.note && <p class="hud-label text-faint" style="margin-top:1.5rem">{project.note}</p>}
+  </div>
+
+  <div class="getit__side" data-reveal>
+    <p class="hud-label text-faint">{project.version === 'unversioned' ? 'No semantic version' : `Version ${project.version}`}</p>
+    <a class="btn btn--primary btn--wide hud-label" href={project.releases} target="_blank" rel="noopener noreferrer">
+      {project.kind === 'cli' || project.kind === 'harness' ? 'View repository releases' : 'Latest release'}
+    </a>
+    <a class="btn btn--secondary btn--wide hud-label" href={project.repo} target="_blank" rel="noopener noreferrer">Source code</a>
+    <div class="link-list">
+      <a href={project.repo} target="_blank" rel="noopener noreferrer">
+        <span>GitHub repository</span><small>github.com</small>
+      </a>
+      <a href={project.issues} target="_blank" rel="noopener noreferrer">
+        <span>Issue tracker</span><small>github.com</small>
+      </a>
+      <a href={project.docs} target="_blank" rel="noopener noreferrer">
+        <span>Documentation</span><small>docs</small>
+      </a>
+      {
+        project.crate && (
+          <a href={project.crate} target="_blank" rel="noopener noreferrer">
+            <span>crates.io package</span><small>rust</small>
+          </a>
+        )
+      }
+    </div>
+  </div>
+</div>
+
+<style>
+  .getit__checks li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+</style>

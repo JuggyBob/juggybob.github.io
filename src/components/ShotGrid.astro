@@ -1,0 +1,40 @@
+---
+import type { Shot } from '../data/projects';
+
+const { shots, start = 2 } = Astro.props as { shots: Shot[]; start?: number };
+---
+
+<div class="shot-grid" data-reveal-group>
+  {
+    shots.map((shot, index) => {
+      const vector = shot.src.endsWith('.svg') || shot.src.endsWith('.gif');
+      return (
+        <figure class={`shot-figure ${index === 0 && shots.length > 2 ? 'shot-figure--wide' : ''}`} data-reveal>
+          <div class="shot-figure__head">
+            <p class="hud-label text-muted">{shot.caption}</p>
+            <p class="hud-label text-faint">{String(index + start).padStart(2, '0')}</p>
+          </div>
+          <div class="shot-figure__frame">
+            <a href={shot.src} target="_blank" rel="noopener noreferrer" aria-label={`Open full size: ${shot.caption}`}>
+              <div class="media-frame">
+                <img
+                  src={shot.src}
+                  alt={shot.alt}
+                  width={vector ? 720 : 1400}
+                  height={vector ? 405 : 875}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span class="shot-figure__full">Full size ↗</span>
+              </div>
+            </a>
+          </div>
+          <figcaption class="shot-figure__caption">
+            <span class="hud-label text-muted">{shot.caption}</span>
+            <span class="hud-label text-faint">{String(index + start).padStart(2, '0')}</span>
+          </figcaption>
+        </figure>
+      );
+    })
+  }
+</div>

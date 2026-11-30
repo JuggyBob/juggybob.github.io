@@ -1,93 +1,71 @@
 # juggybob.github.io
 
-The portfolio and product website for **JuggyBob** — four independent applications for
-Android and Windows.
+Portfolio for **Ivan**, published under the online alias **JuggyBob**. Nine independent projects, each with a detailed presentation, real screenshots, source links and an issue tracker.
 
 Live site: <https://juggybob.github.io/>
 
-| Route | Page |
+## Routes
+
+| Route | Content |
 | --- | --- |
-| `/` | Homepage — hero, project showcase, directory, deep dive, screenshot strip, about |
-| `/apps/ironpulse/` | IronPulse — workout logger for Android |
-| `/apps/calcsuite/` | Calculator Suite — 66 mathematical tools for Android |
-| `/apps/discount-hunter/` | Discount Hunter — Steam / GOG / Epic deal feed for Android |
-| `/apps/codescope/` | CodeScope — native Windows front end for the `scc` engine |
+| `/` | Hero, nine-project catalogue, selected screens, about Ivan, final CTA |
+| `/apps/` | Project index with all nine cards |
+| `/apps/ironpulse/` | Android workout logger |
+| `/apps/calcsuite/` | Android calculator and mathematics toolkit |
+| `/apps/discount-hunter/` | Android game-deal feed |
+| `/apps/codescope/` | Windows code-analysis front end |
+| `/apps/pixelforge/` | Windows media-processing studio |
+| `/apps/androidforge/` | Rust CLI, MCP server and desktop companion for Android agent automation |
+| `/apps/decouple-anything/` | Rust CLI and MCP server for modularisation proofs |
+| `/apps/repro-anything/` | Rust CLI and MCP server for structured bug reproduction |
+| `/apps/polymath/` | Python evaluation harness for local AI agents |
+| 404 | `noindex` page linking to every project |
+
+The site is generated into `dist/` and hosted from the `JuggyBob/juggybob.github.io` repository at the domain root.
 
 ## Stack
 
-- [Astro](https://astro.build) 5 with TypeScript
-- Plain CSS custom properties for the design system (dark and light themes)
-- Small, dependency-free vanilla scripts for the carousel, lightbox, filter, theme switch
-  and application menu
-- Self-hosted variable fonts (Archivo, JetBrains Mono) — no third-party requests at runtime
-- `@astrojs/sitemap` for the sitemap
+- Astro 5 with TypeScript, static output, no UI framework.
+- Plain CSS with custom properties; paper/ink light and dark themes; hard edges and hairline grids.
+- Archivo and JetBrains Mono are self-hosted; no third-party runtime requests, analytics, cookies or trackers.
+- Small vanilla scripts for theme switching, the mobile menu and progressive scroll reveals.
+- Versions are looked up from GitHub releases at build time with a fallback and a five-second timeout.
 
-There is no analytics, no tracking, no cookies and no external API. The whole site is static
-HTML, CSS and a few kilobytes of JavaScript.
+Because the site is static, every project page is a generated `index.html` under `dist/apps/<slug>/`. Refreshing an individual route works on GitHub Pages.
 
 ## Design system
 
-- **Typography** — Archivo for display and body (variable, with the width axis used for
-  editorial headlines), JetBrains Mono for labels and metadata. Both are self-hosted.
-- **Colour** — a deep midnight-graphite dark theme with blue-violet undertones, and a warm
-  ivory light theme. Each project carries its own accent drawn from its real icon.
-- **Motion** — four slowly drifting blurred colour fields, a slow light shaft and a fine
-  grain behind every page, plus a shared reveal vocabulary (`rise`, `depth`, `side`, `clip`).
-  Everything is disabled under `prefers-reduced-motion`.
-- **Surfaces** — hairline borders and restrained elevation rather than glass panels.
+The visual language is an original instrument-catalog treatment: warm paper and near-black ink themes, a 1280 px rail with continuous 1 px borders, crosshair ticks at section corners, sticky mono HUD eyebrows, square buttons with inverted hover states, and per-project accent colours with contrast-safe ink for each theme. All descriptions and facts live in `src/data/projects.ts`; correcting a detail there updates the homepage, the catalog, the detail pages, the menu and the footer at once.
 
 ## Local development
 
 ```bash
 npm install
-npm run dev        # http://localhost:4321
-npm run build      # type-check + production build into dist/
-npm run preview    # serve the production build locally
+npm run dev      # http://localhost:4321
+npm run build    # type-check + production build into dist/
+npm run preview  # serve the production build locally
 ```
 
-Add `?theme=light` or `?theme=dark` to any URL to preview a specific colour theme without
-changing the stored preference.
+Add `?theme=light` or `?theme=dark` to any URL to preview a specific theme without changing the stored preference.
 
 ## Project layout
 
-```
-src/
-├── assets/fonts/     self-hosted variable web fonts
-├── components/       header, application menu, phone/window frames, lightbox, cards
-├── data/             site metadata and the single source of truth for every project
-├── layouts/          BaseLayout (head, theme, ambient background) and ProductLayout
-├── pages/            the five routes plus a 404
-└── styles/           global design tokens and base styles
-public/               favicon, manifest, robots.txt and the product imagery
+```text
+src/assets/fonts/     self-hosted variable web fonts
+src/components/       navigation, section shell, cards, hero, features, shots, get-it
+src/data/             site metadata and the single source of truth for nine projects
+src/layouts/          BaseLayout (head, SEO, theme, navigation, footer)
+src/pages/            homepage, project index, dynamic [slug] detail route, 404
+src/styles/           global design tokens and base styles
+public/img/           copied, genuine screenshots and icons for all nine projects
 ```
 
-All project facts — versions, licences, feature copy, gallery captions — live in
-`src/data/projects.ts`. Correcting a detail there updates the homepage, the application
-menu, the product page and the footer at once.
+The `public/img/` assets are copies of real screenshots from each project's repository. Original application repositories are never modified. A verified ZIP backup of the pre-overhaul site is stored under `A:\Projects\Archive\Backups\JuggyBobWebsite\` with a matching `_archive-manifest_JuggyBobWebsite_*.txt`.
 
 ## Deployment
 
-`.github/workflows/deploy.yml` is the **single, authoritative** publishing path. It runs on
-every push to `main` and on manual dispatch, and it:
+`.github/workflows/deploy.yml` is the only publishing path. It runs on push to `main`, manual dispatch and a daily schedule, then checks out, installs with `npm ci`, runs `npm run build`, verifies the generated pages/assets, uploads `dist/` and deploys it through `actions/deploy-pages`. The GitHub Pages source must remain **GitHub Actions**; the legacy Jekyll build previously failed on Astro source files.
 
-1. checks the repository out and sets up Node 20;
-2. installs the pinned dependencies with `npm ci`;
-3. runs `npm run build` (Astro's type-check plus the static build into `dist/`);
-4. **verifies the generated output** — that `dist/` exists, that every route produced an
-   HTML file, and that the fonts and application icons are present — failing the job
-   loudly rather than uploading a half-finished artifact;
-5. uploads `dist/` with `actions/upload-pages-artifact`;
-6. deploys it with `actions/deploy-pages`.
+## Accuracy
 
-The repository's **Settings → Pages → Source** is set to **GitHub Actions**. That is why
-GitHub's legacy Jekyll build (`pages-build-deployment`) does not run: it was previously
-trying to parse the Astro source files as YAML front matter, which failed with
-`Invalid YAML front matter in src/components/Footer.astro` →
-`YOUR SITE COULD NOT BE BUILT`. With the publishing source set to *GitHub Actions* only the
-workflow above runs.
-
-## Screenshots
-
-Every screenshot in the site is a genuine capture of the released application. The Android
-screens were taken on an emulator running the published APK; the CodeScope screenshots are of
-the published Windows build analysing a real repository.
+Every description is grounded in the project's README, changelog, release notes, documentation and genuine screenshots. Where a project has no graphical interface, the site shows a terminal panel instead of inventing a screenshot. Benchmark-style items are explicitly described as hand-written and unofficial. No Discord server, issue form or other service that does not exist is presented.

@@ -1,17 +1,17 @@
 export const site = {
   name: 'JuggyBob',
-  title: 'JuggyBob — four independent apps for Android and Windows',
+  author: 'Ivan',
+  title: 'JuggyBob — nine independent software projects',
   description:
-    'IronPulse, Calculator Suite, Discount Hunter and CodeScope: four independent applications built by JuggyBob for Android and Windows. Offline-first, no accounts, no tracking.',
-  tagline: 'Independent software for the gym, the maths desk, the game shelf and the codebase.',
+    'Nine projects by Ivan (JuggyBob): Android apps, Windows media and analysis tools, and Rust developer utilities for agents. Built and maintained independently.',
+  tagline: 'Independent software for the gym, the maths desk, the game shelf, the codebase and the agent workflow.',
   github: 'https://github.com/JuggyBob',
   githubHandle: 'JuggyBob',
   url: 'https://juggybob.github.io',
-  email: '',
 } as const;
 
 export const navLinks = [
-  { href: '/#apps', label: 'Apps' },
-  { href: '/#gallery', label: 'Screens' },
+  { href: '/', label: 'Home' },
+  { href: '/apps/', label: 'Projects' },
   { href: '/#about', label: 'About' },
 ] as const;

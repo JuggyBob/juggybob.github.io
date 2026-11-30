@@ -1,0 +1,99 @@
+---
+import type { Project } from '../data/projects';
+
+const { project } = Astro.props as { project: Project };
+const hero = project.hero;
+const isVector = hero.src.endsWith('.svg') || hero.src.endsWith('.gif');
+---
+
+<header class="project-hero">
+  <img class="project-hero__icon" src={project.icon} alt="" width="96" height="96" loading="eager" decoding="async" />
+
+  <div class="project-hero__kicker">
+    <span class="tab-chip">{project.index}</span>
+    <span class="hud-label text-muted">{project.category}</span>
+  </div>
+
+  <h1 class="project-hero__title">
+    {project.headline.before}<em>{project.headline.accent}</em>{project.headline.after}
+  </h1>
+
+  <p class="lede project-hero__lede">{project.summary}</p>
+
+  <div class="project-hero__actions">
+    <a class="btn btn--primary hud-label" href="#get-it">Get {project.name}</a>
+    <a class="btn btn--secondary hud-label" href={project.repo} target="_blank" rel="noopener noreferrer">View source</a>
+    <a class="btn btn--secondary hud-label" href={project.issues} target="_blank" rel="noopener noreferrer">Report an issue</a>
+    <a class="btn btn--secondary hud-label" href={project.docs} target="_blank" rel="noopener noreferrer">Documentation</a>
+    {project.crate && (
+      <a class="btn btn--secondary hud-label" href={project.crate} target="_blank" rel="noopener noreferrer">crates.io</a>
+    )}
+  </div>
+
+  <div class="project-hero__meta hud-label text-faint">
+    <span>{project.platforms}</span>
+    <span>·</span>
+    <span>{project.kind === 'app' ? 'Android app' : project.kind === 'desktop' ? 'Desktop app' : project.kind === 'cli' ? 'CLI + MCP' : 'Evaluation harness'}</span>
+    <span>·</span>
+    <span>{project.status}</span>
+  </div>
+
+  <div class="share-bar">
+    <span class="hud-label text-faint">Links</span>
+    <a class="hud-label" href={project.repo} target="_blank" rel="noopener noreferrer">GitHub</a>
+    <a class="hud-label" href={project.issues} target="_blank" rel="noopener noreferrer">Issues</a>
+    <a class="hud-label" href={project.releases} target="_blank" rel="noopener noreferrer">Releases</a>
+    <a class="hud-label" href={project.docs} target="_blank" rel="noopener noreferrer">Docs</a>
+  </div>
+
+  <figure class="project-hero__figure" data-reveal>
+    <div class="project-hero__figure-head">
+      <p class="hud-label text-muted">{project.name} · overview</p>
+      <p class="hud-label text-accent">Screenshot</p>
+    </div>
+    <div class="media-frame media-frame--video">
+      <img
+        src={hero.src}
+        alt={hero.alt}
+        width={isVector ? 720 : 1400}
+        height={isVector ? 405 : 875}
+        loading="eager"
+        decoding="async"
+        fetchpriority="high"
+      />
+      <span class="tick tick--tl" aria-hidden="true"></span>
+      <span class="tick tick--tr" aria-hidden="true"></span>
+      <span class="tick tick--bl" aria-hidden="true"></span>
+      <span class="tick tick--br" aria-hidden="true"></span>
+    </div>
+    <figcaption class="project-hero__figure-caption">
+      <span class="hud-label text-muted">{hero.caption}</span>
+      <span class="hud-label text-faint">01</span>
+    </figcaption>
+  </figure>
+</header>
+
+<style>
+  .project-hero__figure {
+    margin-top: 3.5rem;
+    border: 1px solid var(--line);
+    background: var(--bg);
+  }
+  .project-hero__figure-head,
+  .project-hero__figure-caption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.7rem 1.25rem;
+  }
+  .project-hero__figure-head {
+    border-bottom: 1px solid var(--line);
+  }
+  .project-hero__figure-caption {
+    border-top: 1px solid var(--line);
+  }
+  .project-hero__figure .media-frame {
+    border: 0;
+  }
+</style>

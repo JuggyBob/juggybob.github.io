@@ -1,0 +1,59 @@
+---
+import { site } from '../data/site';
+import { projects } from '../data/projects';
+---
+
+<footer class="site-footer">
+  <div class="page">
+    <div class="footer-grid">
+      <div class="footer-cell footer-brand">
+        <a class="nav-logo" href="/" style="padding-inline:0;border:0">
+          <svg viewBox="0 0 32 32" width="24" height="24" fill="none" aria-hidden="true">
+            <path d="M3 16 16 3l13 13-13 13Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" />
+            <path d="M10 16h12M16 10v12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+          </svg>
+          <span>{site.name}</span>
+        </a>
+        <p class="hud-label text-faint" style="margin-top:1rem">Independent software, built and maintained by Ivan.</p>
+      </div>
+
+      <nav class="footer-cell" aria-label="Projects">
+        <p class="hud-label text-faint">Projects</p>
+        <ul>
+          {projects.map((project) => <li><a href={`/apps/${project.slug}/`}>{project.name}</a></li>)}
+        </ul>
+      </nav>
+
+      <nav class="footer-cell" aria-label="Explore">
+        <p class="hud-label text-faint">Explore</p>
+        <ul>
+          <li><a href="/">Home</a></li>
+          <li><a href="/apps/">All projects</a></li>
+          <li><a href="/#about">About Ivan</a></li>
+        </ul>
+      </nav>
+
+      <nav class="footer-cell" aria-label="Resources">
+        <p class="hud-label text-faint">Resources</p>
+        <ul>
+          {projects.slice(0, 4).map((project) => (
+            <li><a href={project.docs} target="_blank" rel="noopener noreferrer">{project.name} docs</a></li>
+          ))}
+        </ul>
+      </nav>
+
+      <nav class="footer-cell" aria-label="Connect">
+        <p class="hud-label text-faint">Connect</p>
+        <ul>
+          <li><a href={site.github} target="_blank" rel="noopener noreferrer">GitHub profile</a></li>
+          <li><a href="https://github.com/JuggyBob?tab=repositories" target="_blank" rel="noopener noreferrer">All repositories</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="footer-bottom hud-label text-faint">
+      <span>© 2026 Ivan · JuggyBob</span>
+      <span>Hand-written, not an official benchmark. No Discord, no tracking.</span>
+    </div>
+  </div>
+</footer>

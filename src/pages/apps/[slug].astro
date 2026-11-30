@@ -1,0 +1,63 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SectionFrame from '../../components/SectionFrame.astro';
+import ProjectHero from '../../components/ProjectHero.astro';
+import FeatureGrid from '../../components/FeatureGrid.astro';
+import ShotGrid from '../../components/ShotGrid.astro';
+import TerminalPanel from '../../components/TerminalPanel.astro';
+import GetIt from '../../components/GetIt.astro';
+import FamilyGrid from '../../components/FamilyGrid.astro';
+import FinalCta from '../../components/FinalCta.astro';
+import { projects, otherProjects } from '../../data/projects';
+
+export function getStaticPaths() {
+  return projects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
+}
+
+const { project } = Astro.props as { project: (typeof projects)[number] };
+const family = otherProjects(project.slug);
+const screenNote = project.shots.length ? `${project.shots.length + 1} captures` : 'Command line';
+---
+
+<BaseLayout
+  title={`${project.name} — ${project.tagline}`}
+  description={project.summary}
+  image={project.hero.src}
+  canonical={`/apps/${project.slug}/`}
+>
+  <div class={`app-${project.slug}`}>
+    <SectionFrame index={project.index} label={project.name} note={project.category}>
+      <ProjectHero project={project} />
+    </SectionFrame>
+
+    <SectionFrame index={String(Number(project.index) + 1).padStart(2, '0')} label="Highlights" note={project.status}>
+      <FeatureGrid features={project.features} />
+    </SectionFrame>
+
+    <SectionFrame index={String(Number(project.index) + 2).padStart(2, '0')} label="Screens" note={screenNote}>
+      {
+        project.shots.length ? (
+          <ShotGrid shots={project.shots} />
+        ) : (
+          <TerminalPanel project={project} />
+        )
+      }
+    </SectionFrame>
+
+    <SectionFrame index={String(Number(project.index) + 3).padStart(2, '0')} label="Get it" note={project.platforms}>
+      <GetIt project={project} />
+    </SectionFrame>
+
+    <SectionFrame index={String(Number(project.index) + 4).padStart(2, '0')} label="The others" note="Eight more projects">
+      <div class="section-head">
+        <h2 class="font-display">More from the <em class="font-serif">catalogue</em>.</h2>
+        <a class="hud-label text-muted" href="/apps/">All nine projects ↗</a>
+      </div>
+      <FamilyGrid projects={family} />
+    </SectionFrame>
+
+    <SectionFrame index={String(Number(project.index) + 5).padStart(2, '0')} label="Explore" note="Free and open source">
+      <FinalCta />
+    </SectionFrame>
+  </div>
+</BaseLayout>

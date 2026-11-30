@@ -1,0 +1,29 @@
+---
+import type { Project } from '../data/projects';
+import AppCard from './AppCard.astro';
+
+interface Props {
+  projects: Project[];
+}
+
+const { projects } = Astro.props;
+---
+
+<div class="family-grid">
+  {projects.map((project) => <AppCard project={project} />)}
+</div>
+
+<style>
+  .family-grid {
+    display: grid;
+    gap: 1px;
+    background: var(--line);
+    border-block: 1px solid var(--line);
+  }
+  @media (min-width: 640px) {
+    .family-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1024px) {
+    .family-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+</style>

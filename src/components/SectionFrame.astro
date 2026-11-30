@@ -1,0 +1,54 @@
+---
+interface Props {
+  id?: string;
+  index: string;
+  label: string;
+  note?: string;
+}
+
+const { id, index, label, note } = Astro.props;
+---
+
+<section class="section" id={id}>
+  <div class="page section-shell">
+    <span class="tick tick-half tick--tl" aria-hidden="true"></span>
+    <span class="tick tick-half tick--tr" aria-hidden="true"></span>
+    <div class="section-eyebrow">
+      <div class="page-pad section-eyebrow-inner">
+        <p class="hud-label text-muted"><span class="text-faint">{index}</span><span class="text-faint"> / </span>{label}</p>
+        {note && <p class="hud-label text-faint section-eyebrow-note">{note}</p>}
+      </div>
+    </div>
+    <div class="section-body">
+      <slot />
+    </div>
+  </div>
+</section>
+
+<style>
+  .section-shell {
+    position: relative;
+    max-width: var(--page);
+  }
+  .section-eyebrow {
+    position: sticky;
+    top: var(--nav-h);
+    z-index: 30;
+    border-block: 1px solid var(--line);
+    background: color-mix(in srgb, var(--bg) 70%, transparent);
+    backdrop-filter: blur(10px);
+  }
+  .section-eyebrow-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.75rem;
+  }
+  .section-eyebrow-note {
+    display: none;
+  }
+  @media (min-width: 640px) {
+    .section-eyebrow-note { display: block; }
+  }
+</style>

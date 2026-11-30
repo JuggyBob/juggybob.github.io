@@ -1,21 +1,35 @@
 ---
 import '../styles/global.css';
-import archivoLatin from '../assets/fonts/archivo-latin.woff2?url';
+import SiteNav from '../components/SiteNav.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { site } from '../data/site';
 
-export interface Props {
+interface Props {
   title: string;
   description: string;
-  accent?: string;
   image?: string;
   canonical?: string;
   noindex?: boolean;
 }
 
-const { title, description, accent, image = '/img/og.png', canonical, noindex } = Astro.props;
+const {
+  title,
+  description,
+  image = '/img/og.png',
+  canonical = Astro.url.pathname === '/' ? '/' : Astro.url.pathname,
+  noindex = false,
+} = Astro.props;
 
-const site = 'https://juggybob.github.io';
-const canonicalUrl = canonical ?? new URL(Astro.url.pathname, site).href;
-const ogImage = new URL(image, site).href;
+const canonicalUrl = new URL(canonical, site.url).href;
+const ogImage = new URL(image, site.url).href;
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: site.name,
+  alternateName: site.author,
+  url: site.url,
+  description,
+});
 ---
 
 <!doctype html>
@@ -27,10 +41,10 @@ const ogImage = new URL(image, site).href;
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
     {noindex && <meta name="robots" content="noindex" />}
-    {accent && <meta name="theme-color" content={accent} />}
+    <meta name="theme-color" content="#101014" />
 
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="JuggyBob" />
+    <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
@@ -45,40 +59,51 @@ const ogImage = new URL(image, site).href;
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="sitemap" href="/sitemap-index.xml" />
 
-    <link rel="preload" href={archivoLatin} as="font" type="font/woff2" crossorigin />
-
     <script is:inline>
-      // Set the theme before first paint so there is no flash of the wrong one.
       (() => {
         document.documentElement.classList.add('js');
         try {
           const forced = new URLSearchParams(location.search).get('theme');
           const stored = localStorage.getItem('jb-theme');
-          const system = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-          const chosen =
+          const system = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+          document.documentElement.dataset.theme =
             forced === 'light' || forced === 'dark'
               ? forced
               : stored === 'light' || stored === 'dark'
                 ? stored
                 : system;
-          document.documentElement.dataset.theme = chosen;
-        } catch (_) {
-          /* private mode — the default dark theme stays */
-        }
+        } catch (_) {}
       })();
     </script>
-
+    <script type="application/ld+json" is:inline set:html={jsonLd}></script>
     <slot name="head" />
   </head>
   <body>
-    <div class="ambient" aria-hidden="true">
-      <span class="ambient__field ambient__field--1"></span>
-      <span class="ambient__field ambient__field--2"></span>
-      <span class="ambient__field ambient__field--3"></span>
-      <span class="ambient__field ambient__field--4"></span>
-      <span class="ambient__beam"></span>
-      <span class="ambient__grain"></span>
-    </div>
-    <slot />
+    <a class="sr-only" href="#main">Skip to content</a>
+    <SiteNav />
+    <main id="main"><slot /></main>
+    <SiteFooter />
+
+    <script>
+      const revealables = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              entry.target.setAttribute('data-reveal', 'in');
+              observer.unobserve(entry.target);
+            });
+          },
+          { rootMargin: '0px 0px -6% 0px', threshold: 0.04 }
+        );
+        revealables.forEach((element, index) => {
+          element.style.transitionDelay = `${Math.min(index % 6, 5) * 45}ms`;
+          observer.observe(element);
+        });
+      } else {
+        revealables.forEach((element) => element.setAttribute('data-reveal', 'in'));
+      }
+    </script>
   </body>
 </html>

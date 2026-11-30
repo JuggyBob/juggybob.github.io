@@ -1,0 +1,30 @@
+---
+import type { Project } from '../data/projects';
+
+const { project } = Astro.props as { project: Project };
+const useTerminal = Boolean(project.terminal?.length);
+---
+
+<figure class="terminal" data-reveal>
+  <div class="terminal__bar hud-label text-faint">
+    <span>{useTerminal ? 'shell' : project.name.toLowerCase()}</span>
+    <span>{useTerminal ? 'local' : 'capture'}</span>
+  </div>
+  {
+    useTerminal ? (
+      <pre>{project.terminal!.join('\n')}</pre>
+    ) : (
+      <img
+        src={project.hero.src}
+        alt={project.hero.alt}
+        width="1400"
+        height="800"
+        loading="lazy"
+        decoding="async"
+      />
+    )
+  }
+  <figcaption class="hud-label text-faint" style="padding:0.75rem 1rem;border-top:1px solid var(--line)">
+    {useTerminal ? 'A representative local command sequence. No graphical interface.' : 'Genuine captured output from the project.'}
+  </figcaption>
+</figure>

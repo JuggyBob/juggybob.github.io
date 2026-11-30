@@ -1,0 +1,57 @@
+---
+import type { Project } from '../data/projects';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const words = project.name.split(' ');
+const last = words.pop() ?? '';
+const first = words.join(' ');
+const shot = project.hero;
+---
+
+<a
+  class={`app-card app-${project.slug}`}
+  href={`/apps/${project.slug}/`}
+  aria-label={`Explore ${project.name}`}
+  data-reveal
+>
+  <div class="app-card__head">
+    <span class="tab-chip">{project.index}</span>
+    <p class="hud-label text-faint">{project.category}</p>
+  </div>
+
+  <div class="app-card__shot media-frame">
+    <img
+      src={shot.src}
+      alt={shot.alt}
+      width={shot.src.endsWith('.svg') ? 256 : 720}
+      height={shot.src.endsWith('.svg') ? 256 : 1600}
+      loading="lazy"
+      decoding="async"
+    />
+  </div>
+
+  <span class="app-card__icon">
+    <img src={project.icon} alt="" width="72" height="72" loading="lazy" decoding="async" />
+  </span>
+
+  <h3 class="app-card__name">
+    {first && <>{first}{' '}</>}<em>{last}</em>
+  </h3>
+  <p class="app-card__pitch">{project.tagline}</p>
+
+  <div class="app-card__badges">
+    <span class="badge">{project.platforms}</span>
+    <span class="badge badge--accent">{project.status}</span>
+  </div>
+
+  <span class="app-card__explore hud-label">
+    Explore {project.name}
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+      <path d="M4 12 12 4M5 4h7v7" />
+    </svg>
+  </span>
+</a>

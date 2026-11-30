@@ -1,0 +1,20 @@
+---
+import type { Feature } from '../data/projects';
+
+const { features } = Astro.props as { features: Feature[] };
+---
+
+<ol class="feature-grid" data-reveal-group>
+  {
+    features.map((feature, index) => (
+      <li class="feature-cell" data-reveal>
+        <div class="feature-cell__top">
+          <span aria-hidden="true"></span>
+          <span class="hud-label text-faint">{String(index + 1).padStart(2, '0')}</span>
+        </div>
+        <h3>{feature.title}</h3>
+        <p>{feature.body}</p>
+      </li>
+    ))
+  }
+</ol>
