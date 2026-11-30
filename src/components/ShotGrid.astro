@@ -3,6 +3,7 @@ import type { Shot } from '../data/projects';
 import { isPortraitShot } from '../data/projects';
 
 const { shots, start = 2 } = Astro.props as { shots: Shot[]; start?: number };
+const wideFirst = shots.length > 2 && !isPortraitShot(shots[0].src);
 ---
 
 <div class="shot-grid" data-reveal-group>
@@ -10,7 +11,7 @@ const { shots, start = 2 } = Astro.props as { shots: Shot[]; start?: number };
     shots.map((shot, index) => {
       const vector = shot.src.endsWith('.svg') || shot.src.endsWith('.gif');
       return (
-        <figure class={`shot-figure ${index === 0 && shots.length > 2 ? 'shot-figure--wide' : ''}`} data-reveal>
+        <figure class={`shot-figure ${(index === 0 && wideFirst) || shots.length === 1 ? 'shot-figure--wide' : ''} ${index === shots.length - 1 && wideFirst && (shots.length - 1) % 2 === 1 ? 'shot-figure--full' : ''}`} data-reveal>
           <div class="shot-figure__head">
             <p class="hud-label text-muted">Screenshot</p>
             <p class="hud-label text-faint">{String(index + start).padStart(2, '0')}</p>

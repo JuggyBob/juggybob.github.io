@@ -1,0 +1,408 @@
+---
+/**
+ * A dependency-free, Astro-native take on ArtCraft's "scroll ruler": a fixed
+ * right-hand instrument with a 1:1 tick track, a moving needle, a rolling
+ * three-digit percentage and section letters that materialise and ride the
+ * rail as the visitor scrolls. Native document scrolling is never hijacked.
+ */
+const ticks = Array.from({ length: 101 }, (_, p) => ({
+  p,
+  major: p % 5 === 0,
+}));
+const digits = '0123456789'.split('');
+---
+
+<div
+  class="ruler"
+  data-ruler
+  role="scrollbar"
+  tabindex="0"
+  aria-label="Page position"
+  aria-orientation="vertical"
+  aria-controls="main"
+  aria-valuemin="0"
+  aria-valuemax="100"
+  aria-valuenow="0"
+>
+  <div class="ruler__frost" aria-hidden="true"></div>
+
+  <div class="ruler__ticks" data-ruler-track aria-hidden="true">
+    {
+      ticks.map((tick) => (
+        <div class={`ruler__tick ${tick.major ? 'ruler__tick--major' : ''}`} style={`top:${tick.p}%`} data-tick>
+          <span class="ruler__tick-line" data-tick-line style={`--i:${tick.p}`}></span>
+          {tick.major && <span class="ruler__tick-label">{tick.p}</span>}
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="ruler__needle" data-ruler-needle aria-hidden="true">
+    <span class="ruler__needle-line"></span>
+    <span class="ruler__readout" data-ruler-readout>
+      <span class="ruler-digits" data-ruler-digits>
+        {[0, 1, 2].map(() => (
+          <span class="ruler-digit-col" data-digit-column>
+            {digits.map((digit) => <span>{digit}</span>)}
+          </span>
+        ))}
+      </span>
+      <span class="ruler__percent">%</span>
+    </span>
+  </div>
+
+  <div class="ruler__letters" data-ruler-letters aria-hidden="true"></div>
+</div>
+
+<style>
+  .ruler {
+    --ruler-w: 60px;
+    position: fixed;
+    z-index: 40;
+    top: 0;
+    right: max(0px, calc((100vw - var(--page)) / 2 - var(--ruler-w)));
+    bottom: 0;
+    width: var(--ruler-w);
+    overflow: hidden;
+    cursor: crosshair;
+    pointer-events: auto;
+  }
+  .ruler:focus-visible {
+    outline: 2px solid var(--accent-ink);
+    outline-offset: -2px;
+  }
+  :global(html[data-ruler='off']) .ruler {
+    display: none;
+  }
+  :global(html[data-ruler='on']) {
+    scrollbar-width: none;
+  }
+  :global(html[data-ruler='on'])::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  .ruler__frost {
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--bg) 55%, transparent);
+    backdrop-filter: blur(9px);
+    -webkit-backdrop-filter: blur(9px);
+    mask-image: linear-gradient(to left, #000 40%, rgba(0,0,0,.746) 47.5%, rgba(0,0,0,.531) 55%, rgba(0,0,0,.355) 62.5%, rgba(0,0,0,.218) 70%, rgba(0,0,0,.115) 77.5%, rgba(0,0,0,.047) 85%, rgba(0,0,0,.010) 92.5%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to left, #000 40%, rgba(0,0,0,.746) 47.5%, rgba(0,0,0,.531) 55%, rgba(0,0,0,.355) 62.5%, rgba(0,0,0,.218) 70%, rgba(0,0,0,.115) 77.5%, rgba(0,0,0,.047) 85%, rgba(0,0,0,.010) 92.5%, transparent 100%);
+  }
+
+  .ruler__ticks {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    will-change: transform;
+  }
+  .ruler__tick {
+    position: absolute;
+    inset-inline: 0;
+    height: 0;
+  }
+  .ruler__tick-line {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 10px;
+    height: 1px;
+    background: var(--ink);
+    opacity: 0.4;
+    transform-origin: right center;
+    animation: ruler-tick-in 1s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(700ms + var(--i) * 10ms);
+  }
+  .ruler__tick--major .ruler__tick-line {
+    width: 20px;
+    opacity: 0.8;
+  }
+  .ruler__tick-label {
+    position: absolute;
+    right: 24px;
+    top: 0;
+    transform: translateY(-50%);
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    opacity: 1;
+    animation: ruler-fade-in 700ms ease 900ms backwards;
+  }
+  @keyframes ruler-tick-in {
+    from { transform: scaleX(0); opacity: 0; }
+    to { transform: scaleX(1); }
+  }
+  @keyframes ruler-fade-in {
+    from { opacity: 0; }
+  }
+
+  .ruler__needle {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 0;
+    will-change: transform;
+  }
+  .ruler__needle-line {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 1px;
+    background: var(--accent);
+    box-shadow: 0 0 6px var(--accent);
+  }
+  .ruler__readout {
+    position: absolute;
+    right: 2px;
+    top: 4px;
+    display: flex;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    color: var(--accent-ink);
+    white-space: nowrap;
+  }
+  .ruler__percent {
+    margin-left: 2px;
+  }
+  .ruler-digits {
+    display: inline-flex;
+    height: 1em;
+    overflow: hidden;
+    line-height: 1;
+  }
+  .ruler-digit-col {
+    display: flex;
+    flex-direction: column;
+    transition: transform 280ms cubic-bezier(0.2, 0.9, 0.2, 1);
+  }
+  .ruler-digit-col > span {
+    display: block;
+    height: 1em;
+  }
+
+  .ruler__letters {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  :global(.ruler-letter) {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    text-align: center;
+    font-family: var(--font-display);
+    font-size: 34px;
+    font-weight: 620;
+    font-stretch: 118%;
+    line-height: 1;
+    color: var(--ink-strong);
+    text-shadow: 0 0 4px var(--bg), 0 0 10px var(--bg);
+    will-change: transform, opacity;
+    transform-origin: center;
+    transition: opacity 180ms linear;
+  }
+
+  @media (max-width: 1399px) {
+    :global(html[data-ruler]) .ruler {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ruler__tick-line,
+    .ruler__tick-label {
+      animation: none;
+      opacity: 0.45;
+    }
+    .ruler-digit-col {
+      transition: none;
+    }
+    .ruler__letters {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const rail = document.querySelector<HTMLElement>('.ruler');
+  if (rail) {
+    const root = document.documentElement;
+    const track = rail.querySelector<HTMLElement>('[data-ruler-track]');
+    const needle = rail.querySelector<HTMLElement>('[data-ruler-needle]');
+    const readout = rail.querySelector<HTMLElement>('[data-ruler-readout]');
+    const letterHost = rail.querySelector<HTMLElement>('[data-ruler-letters]');
+    const lines = [...rail.querySelectorAll<HTMLElement>('[data-tick-line]')];
+    const columns = [...rail.querySelectorAll<HTMLElement>('[data-digit-column]')];
+
+    const NAV_H = 48;
+    const PAD = 12;
+    const BASE = NAV_H + PAD;
+    const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
+    const easeInOut = (t: number) =>
+      t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+    const fine = window.matchMedia('(pointer: fine) and (hover: hover) and (min-width: 1400px)');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const setMode = () => {
+      root.dataset.ruler = !fine.matches ? 'off' : reduced.matches ? 'static' : 'on';
+    };
+    setMode();
+    fine.addEventListener('change', () => { setMode(); request(); });
+    reduced.addEventListener('change', () => { setMode(); request(); });
+
+    let docH = document.documentElement.scrollHeight;
+    let vh = window.innerHeight;
+    let lastY = window.scrollY;
+    let velocity = 0;
+    let frame = 0;
+    let prevPct = -1;
+    const prevDigits = [-1, -1, -1];
+
+    const measure = () => {
+      docH = document.documentElement.scrollHeight;
+      vh = window.innerHeight;
+      if (track) track.style.height = `${docH}px`;
+      request();
+    };
+
+    // Build one letter group per labelled section, in document order.
+    type Letter = { el: HTMLSpanElement; index: number; total: number };
+    type Group = { section: HTMLElement; letters: Letter[] };
+    let groups: Group[] = [];
+    const buildLetters = () => {
+      if (!letterHost) return;
+      letterHost.replaceChildren();
+      groups = [...document.querySelectorAll<HTMLElement>('[data-ruler-label]')].map((section) => {
+        const text = (section.dataset.rulerLabel || '').toUpperCase().replace(/\s+/g, ' ').trim();
+        const letters: Letter[] = [];
+        const holder = document.createElement('div');
+        holder.className = 'ruler__group';
+        for (const char of text) {
+          if (char === ' ') continue;
+          const el = document.createElement('span');
+          el.className = 'ruler-letter';
+          el.textContent = char;
+          holder.appendChild(el);
+          letters.push({ el, index: letters.length, total: text.replace(/ /g, '').length });
+        }
+        letterHost.appendChild(holder);
+        return { section, letters };
+      });
+    };
+
+    const paintLetters = () => {
+      if (root.dataset.ruler !== 'on') return;
+      const span = Math.max(1, vh - NAV_H - 2 * PAD);
+      const marker = vh * 0.45;
+      for (const group of groups) {
+        const rect = group.section.getBoundingClientRect();
+        const active = rect.top <= marker && rect.bottom > marker;
+        const approach = clamp01((marker - rect.top) / Math.max(1, vh * 0.2));
+        const tickY = Math.max(130, BASE + clamp01(group.section.offsetTop / Math.max(1, docH)) * span);
+        for (const { el, index, total } of group.letters) {
+          if (!active) {
+            el.style.opacity = '0';
+            continue;
+          }
+          const sf = 0.16;
+          const extent = 1 + (total - 1) * sf;
+          const pi = clamp01(approach * extent - index * sf);
+          const e = easeInOut(pi);
+          const queueY = vh - 18 - (total - index) * 13;
+          const rideY = tickY - (total / 2 - index) * 11;
+          const y = queueY + (rideY - queueY) * e;
+          const arc = -28 * 4 * e * (1 - e);
+          const rot = -90 * e;
+          const scale = 1 - 0.41 * e;
+          el.style.transform = `translate3d(${arc.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+          el.style.opacity = String(Math.min(1, pi * 1.4));
+        }
+      }
+    };
+
+    const draw = () => {
+      frame = 0;
+      if (!track || !needle) return;
+      const scrollY = window.scrollY;
+      const maxScroll = Math.max(1, docH - vh);
+      const progress = clamp01(scrollY / maxScroll);
+      const span = Math.max(1, vh - NAV_H - 2 * PAD);
+      const drift = BASE - progress * (NAV_H + 2 * PAD);
+      const ny = BASE + progress * span;
+      track.style.transform = `translate3d(0, ${(-scrollY + drift).toFixed(1)}px, 0)`;
+      needle.style.transform = `translate3d(0, ${ny.toFixed(1)}px, 0)`;
+      needle.style.opacity = String(clamp01(progress / 0.03));
+      if (readout) readout.style.top = ny > vh - 26 ? '-14px' : '4px';
+
+      const pct = Math.round(progress * 100);
+      if (pct !== prevPct) {
+        prevPct = pct;
+        rail.setAttribute('aria-valuenow', String(pct));
+        const str = String(pct).padStart(3, '0');
+        columns.forEach((column, c) => {
+          const digit = str.charCodeAt(c) - 48;
+          if (digit !== prevDigits[c]) {
+            prevDigits[c] = digit;
+            column.style.transform = `translateY(${-digit}em)`;
+          }
+        });
+      }
+
+      if (root.dataset.ruler === 'on') {
+        const dt = 1 / 60;
+        const raw = (scrollY - lastY) / dt;
+        velocity += (raw - velocity) * 0.25;
+        lastY = scrollY;
+        const velNorm = clamp01(Math.abs(velocity) / 3000);
+        const needleDocY = progress * docH;
+        for (const line of lines) {
+          const t = Number((line as HTMLElement).dataset.i) ?? 0;
+          const dist = Math.abs((t / 100) * docH - needleDocY);
+          const boost = dist < 180 ? velNorm * Math.pow(1 - dist / 180, 2) : 0;
+          line.style.transform = `scaleX(${(1 + 0.6 * boost).toFixed(3)})`;
+        }
+        paintLetters();
+      }
+    };
+
+    const request = () => {
+      if (!frame) frame = requestAnimationFrame(draw);
+    };
+
+    rail.addEventListener('keydown', (event) => {
+      const max = Math.max(1, docH - vh);
+      let target: number | null = null;
+      if (event.key === 'ArrowDown') target = window.scrollY + vh * 0.01;
+      if (event.key === 'ArrowUp') target = window.scrollY - vh * 0.01;
+      if (event.key === 'PageDown') target = window.scrollY + vh * 0.1;
+      if (event.key === 'PageUp') target = window.scrollY - vh * 0.1;
+      if (event.key === 'Home') target = 0;
+      if (event.key === 'End') target = max;
+      if (target === null) return;
+      event.preventDefault();
+      window.scrollTo({ top: clamp01(target / max) * max, behavior: reduced.matches ? 'auto' : 'smooth' });
+    });
+
+    rail.addEventListener('click', (event) => {
+      const rect = rail.getBoundingClientRect();
+      const span = Math.max(1, vh - NAV_H - 2 * PAD);
+      const p = clamp01((event.clientY - rect.top - BASE) / span);
+      window.scrollTo({ top: p * Math.max(1, docH - vh), behavior: reduced.matches ? 'auto' : 'smooth' });
+    });
+
+    window.addEventListener('scroll', request, { passive: true });
+    window.addEventListener('resize', measure, { passive: true });
+    const ro = new ResizeObserver(measure);
+    ro.observe(document.body);
+    document.fonts?.ready.then(measure).catch(() => {});
+    buildLetters();
+    measure();
+    draw();
+  }
+</script>

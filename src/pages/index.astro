@@ -11,10 +11,14 @@ import { site } from '../data/site';
 ---
 
 <BaseLayout title={site.title} description={site.description}>
-  <section class="hero">
+  <section class="hero" data-ruler-label="JuggyBob">
     <Orbit />
     <div class="page hero-inner">
-      <div class="hero-wordmark" role="img" aria-label="JuggyBob">JUGGYBOB</div>
+      <div class="hero-wordmark" role="img" aria-label="JuggyBob">
+        {'JUGGYBOB'.split('').map((letter, index) => (
+          <span class="hero-wordmark__letter" style={`--i:${index}`} aria-hidden="true">{letter}</span>
+        ))}
+      </div>
       <div class="hero-copy">
         <h1 class="font-display">Nine <em class="font-serif">independent</em> software projects.</h1>
         <p class="lede">
@@ -43,7 +47,7 @@ import { site } from '../data/site';
           Every project below is one I designed, tested and released, using AI-assisted workflows as tools for implementation. Pick any one of them to read what it does, see real screenshots and find the source.
         </p>
       </div>
-      <nav class="icon-grid" aria-label="Projects">
+      <nav class="icon-grid" aria-label="Project icons">
         {
           projects.map((project) => (
             <a class={`icon-tile app-${project.slug}`} href={`/apps/${project.slug}/`}>
@@ -64,7 +68,7 @@ import { site } from '../data/site';
     <div class="shot-grid" data-reveal-group>
       {
         projects.slice(0, 4).map((project, index) => (
-          <figure class={`shot-figure ${index === 0 ? 'shot-figure--wide' : ''}`} data-reveal>
+          <figure class={`shot-figure ${index === 0 && !isPortraitShot(project.hero.src) ? 'shot-figure--wide' : ''}`} data-reveal>
             <div class="shot-figure__head">
               <p class="hud-label text-muted">{project.category}</p>
               <p class="hud-label text-faint">{String(index + 1).padStart(2, '0')}</p>

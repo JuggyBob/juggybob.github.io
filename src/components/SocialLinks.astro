@@ -6,6 +6,7 @@ interface Props {
 }
 
 const { compact = false } = Astro.props;
+const suffix = compact ? ' (About Ivan)' : '';
 ---
 
 <ul class={`social-links ${compact ? 'social-links--compact' : ''}`}>
@@ -14,7 +15,7 @@ const { compact = false } = Astro.props;
       href={site.youtubeMain}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="JuggyBob main YouTube channel"
+      aria-label={`JuggyBob main YouTube channel${suffix}`}
     >
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false">
         <rect x="2" y="5" width="20" height="14" rx="3" />
@@ -28,7 +29,7 @@ const { compact = false } = Astro.props;
       href={site.youtubeCoding}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="JuggyCode coding YouTube channel"
+      aria-label={`JuggyCode coding YouTube channel${suffix}`}
     >
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false">
         <rect x="2" y="5" width="20" height="14" rx="3" />
@@ -42,7 +43,7 @@ const { compact = false } = Astro.props;
       href={site.discord}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="JuggyBob on Discord"
+      aria-label={`JuggyBob on Discord${suffix}`}
     >
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" focusable="false">
         <path d="M7.5 7.5h9a3 3 0 0 1 3 3v3a3 3 0 0 1-3 3h-1l-1.5 2-1.5-2h-4l-1.5 2-1.5-2h-1a3 3 0 0 1-3-3v-3a3 3 0 0 1 3-3Z" />
@@ -52,7 +53,7 @@ const { compact = false } = Astro.props;
     </a>
   </li>
   <li>
-    <a href={`mailto:${site.email}`} aria-label={`Email Ivan at ${site.email}`}>
+    <a href={`mailto:${site.email}`} aria-label={`Email Ivan at ${site.email}${suffix}`}>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false">
         <rect x="3" y="5" width="18" height="14" />
         <path d="m3 6 9 7 9-7" />
@@ -68,6 +69,10 @@ const { compact = false } = Astro.props;
     flex-direction: column;
     gap: 0.6rem;
     margin-top: 1rem;
+  }
+  .social-links span {
+    overflow-wrap: anywhere;
+    min-width: 0;
   }
   .social-links a {
     display: inline-flex;

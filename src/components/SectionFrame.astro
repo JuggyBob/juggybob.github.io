@@ -9,13 +9,13 @@ interface Props {
 const { id, index, label, note } = Astro.props;
 ---
 
-<section class="section" id={id}>
+<section class="section" id={id} data-ruler-label={label}>
   <div class="page section-shell">
     <span class="tick tick-half tick--tl" aria-hidden="true"></span>
     <span class="tick tick-half tick--tr" aria-hidden="true"></span>
     <div class="section-eyebrow">
       <div class="page-pad section-eyebrow-inner">
-        <p class="hud-label text-muted"><span class="text-faint">{index}</span><span class="text-faint"> / </span>{label}</p>
+        <h2 class="hud-label text-muted"><span class="text-faint">{index}</span><span class="text-faint"> / </span>{label}</h2>
         {note && <p class="hud-label text-faint section-eyebrow-note">{note}</p>}
       </div>
     </div>

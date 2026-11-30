@@ -4,7 +4,6 @@ import SectionFrame from '../../components/SectionFrame.astro';
 import ProjectHero from '../../components/ProjectHero.astro';
 import FeatureGrid from '../../components/FeatureGrid.astro';
 import ShotGrid from '../../components/ShotGrid.astro';
-import TerminalPanel from '../../components/TerminalPanel.astro';
 import GetIt from '../../components/GetIt.astro';
 import FamilyGrid from '../../components/FamilyGrid.astro';
 import FinalCta from '../../components/FinalCta.astro';
@@ -39,12 +38,12 @@ const screenNote = project.shots.length ? `${project.shots.length + 1} captures`
         project.shots.length ? (
           <ShotGrid shots={project.shots} />
         ) : (
-          <TerminalPanel project={project} />
+          <p class="hud-label text-muted">This project has no graphical interface; the command sequence above is shown in the hero.</p>
         )
       }
     </SectionFrame>
 
-    <SectionFrame index={String(Number(project.index) + 3).padStart(2, '0')} label="Get it" note={project.platforms}>
+    <SectionFrame id="get-it" index={String(Number(project.index) + 3).padStart(2, '0')} label="Get it" note={project.platforms}>
       <GetIt project={project} />
     </SectionFrame>
 

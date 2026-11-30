@@ -40,15 +40,13 @@ const isActive = (href: string) =>
       </button>
       <a class="nav-cta hud-label" href="/#projects">Explore</a>
       <button class="nav-cell nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Open main menu">
-        <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
-          <path d="M2 4h12M2 8h12M2 12h12" />
-        </svg>
+        <span class="burger" aria-hidden="true"><span></span><span></span><span></span></span>
       </button>
     </div>
   </div>
   <div class="mobile-nav" id="mobile-nav" data-mobile-nav hidden>
     {
-      [...navLinks, { href: '/apps/', label: 'All projects' }].map((link) => (
+      navLinks.map((link) => (
         <a class="hud-label" href={link.href} aria-current={isActive(link.href) ? 'page' : undefined}>{link.label}</a>
       ))
     }
@@ -56,17 +54,64 @@ const isActive = (href: string) =>
   </div>
 </header>
 
+<style>
+  .burger {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    width: 16px;
+    padding-block: 2px;
+  }
+  .burger span {
+    display: block;
+    width: 100%;
+    height: 1.5px;
+    background: currentColor;
+    transform-origin: center;
+    transition: transform 260ms var(--ease), opacity 160ms linear;
+  }
+  [data-nav-toggle][aria-expanded='true'] .burger span:nth-child(1) {
+    transform: translateY(4.5px) rotate(45deg);
+  }
+  [data-nav-toggle][aria-expanded='true'] .burger span:nth-child(2) {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  [data-nav-toggle][aria-expanded='true'] .burger span:nth-child(3) {
+    transform: translateY(-4.5px) rotate(-45deg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .burger span { transition: none; }
+  }
+</style>
+
 <script>
   const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
   const panel = document.querySelector<HTMLElement>('[data-mobile-nav]');
   if (toggle && panel) {
+    document.documentElement.dataset.navJs = '1';
+    let closeTimer = 0;
     const setOpen = (open: boolean) => {
       toggle.setAttribute('aria-expanded', String(open));
       toggle.setAttribute('aria-label', open ? 'Close main menu' : 'Open main menu');
-      panel.hidden = !open;
+      window.clearTimeout(closeTimer);
+      if (open) {
+        panel.hidden = false;
+        panel.inert = false;
+        requestAnimationFrame(() => { panel.dataset.open = 'true'; });
+      } else {
+        panel.dataset.open = 'false';
+        panel.inert = true;
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        closeTimer = window.setTimeout(() => { panel.hidden = true; }, reduced ? 0 : 220);
+      }
     };
     toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
     panel.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setOpen(false)));
+    const desktop = window.matchMedia('(min-width: 768px)');
+    const closeOnDesktop = () => { if (desktop.matches) setOpen(false); };
+    desktop.addEventListener('change', closeOnDesktop);
+    window.addEventListener('pageshow', (event) => { if (event.persisted) setOpen(false); });
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
         setOpen(false);

@@ -1,23 +1,27 @@
 ---
 import type { Project } from '../data/projects';
 
-const { project } = Astro.props as { project: Project };
+const { project, interactive = true } = Astro.props as {
+  project: Project;
+  interactive?: boolean;
+};
 const repo = project.repo.replace('https://github.com/', '');
 const count = project.stars ?? null;
 const formatted = count === null ? '–' : count >= 1000 ? `${(count / 1000).toFixed(1)}k` : String(count);
+const Tag = interactive ? 'a' : 'span';
 ---
 
-<a
+<Tag
   class="badge stars"
-  href={`${project.repo}/stargazers`}
-  target="_blank"
-  rel="noopener noreferrer"
+  {...(interactive
+    ? { href: `${project.repo}/stargazers`, target: '_blank', rel: 'noopener noreferrer' }
+    : {})}
   data-stars={repo}
-  aria-label={count === null ? 'GitHub stars, count unavailable' : `${count} GitHub stars`}
+  aria-label={count === null ? 'GitHub stars, count unavailable' : count === 1 ? '1 GitHub star' : `${count} GitHub stars`}
   title="GitHub stars"
 >
   <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
     <path d="M8 1.2 10 5.5l4.8.7-3.5 3.3.9 4.8L8 12l-4.2 2.3.9-4.8L1.2 6.2 6 5.5z" />
   </svg>
   <span class="stars__value" aria-live="polite" aria-busy={count === null ? 'true' : 'false'}>{formatted}</span>
-</a>
+</Tag>

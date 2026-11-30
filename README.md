@@ -27,7 +27,7 @@ The site is generated into `dist/` and hosted from the `JuggyBob/juggybob.github
 
 - Astro 5 with TypeScript, static output, no UI framework.
 - Plain CSS with custom properties; paper/ink light and dark themes; hard edges and hairline grids.
-- Archivo and JetBrains Mono are self-hosted; no third-party runtime requests, analytics, cookies or trackers.
+- Archivo and JetBrains Mono are self-hosted; there are no analytics, cookies or trackers. Star counters refresh from GitHub's unauthenticated public API, with caching and a rate-limit cooldown.
 - Small vanilla scripts for theme switching, the mobile menu and progressive scroll reveals.
 - Versions are looked up from GitHub releases at build time with a fallback and a five-second timeout.
 

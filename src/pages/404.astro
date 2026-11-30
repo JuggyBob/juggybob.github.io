@@ -33,7 +33,7 @@ import { projects } from '../data/projects';
 </BaseLayout>
 
 <style>
-  .notfound { padding-block: clamp(4rem, 9vw, 7rem); }
+  .notfound { padding-block: clamp(4rem, 9vw, 7rem); padding-inline: var(--gutter); }
   .notfound-list {
     display: grid;
     gap: 1px;
@@ -41,6 +41,9 @@ import { projects } from '../data/projects';
     background: var(--line);
     border: 1px solid var(--line);
     margin-top: 2.5rem;
+  }
+  @media (min-width: 768px) {
+    .notfound-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
   .notfound-list li { background: var(--bg); }
   .notfound-list a {

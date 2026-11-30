@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import SiteNav from '../components/SiteNav.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import ScrollRuler from '../components/ScrollRuler.astro';
 import { site } from '../data/site';
 
 interface Props {
@@ -64,6 +65,11 @@ const jsonLd = JSON.stringify({
       (() => {
         document.documentElement.classList.add('js');
         try {
+          const fineRuler = matchMedia('(pointer: fine) and (hover: hover) and (min-width: 1400px)').matches;
+          const reducedRuler = matchMedia('(prefers-reduced-motion: reduce)').matches;
+          document.documentElement.dataset.ruler = !fineRuler ? 'off' : reducedRuler ? 'static' : 'on';
+        } catch (_) {}
+        try {
           const forced = new URLSearchParams(location.search).get('theme');
           const stored = localStorage.getItem('jb-theme');
           const system = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
@@ -92,6 +98,7 @@ const jsonLd = JSON.stringify({
     <SiteNav />
     <main id="main"><slot /></main>
     <SiteFooter />
+    <ScrollRuler />
 
     <script>
       document.documentElement.dataset.revealReady = '1';
@@ -138,7 +145,15 @@ const jsonLd = JSON.stringify({
         document.querySelectorAll<HTMLElement>(`[data-stars="${repo}"] .stars__value`).forEach((el) => {
           el.textContent = formatted;
           el.setAttribute('aria-busy', 'false');
-          el.closest('.stars')?.setAttribute('aria-label', `${count} GitHub stars`);
+          el.closest('.stars')?.setAttribute('aria-label', count === 1 ? '1 GitHub star' : `${count} GitHub stars`);
+        });
+      };
+
+      const settleUnavailable = (repo: string) => {
+        document.querySelectorAll<HTMLElement>(`[data-stars="${repo}"] .stars__value`).forEach((el) => {
+          if (el.textContent?.trim() !== '–') return;
+          el.setAttribute('aria-busy', 'false');
+          el.closest('.stars')?.setAttribute('aria-label', 'GitHub stars, count unavailable');
         });
       };
 
@@ -148,7 +163,7 @@ const jsonLd = JSON.stringify({
           paint(repo, hit.count);
           return;
         }
-        if (Date.now() < cooldown) return;
+        if (Date.now() < cooldown) { settleUnavailable(repo); return; }
 
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 6000);
@@ -165,16 +180,18 @@ const jsonLd = JSON.stringify({
             cooldown = Math.max(Date.now() + 60_000, reset || 0, after || 0);
             cache.__cooldownUntil = cooldown;
             save();
+            settleUnavailable(repo);
             return;
           }
-          if (!response.ok) return;
+          if (!response.ok) { settleUnavailable(repo); return; }
           const data = await response.json();
-          if (!Number.isInteger(data.stargazers_count)) return;
+          if (!Number.isInteger(data.stargazers_count)) { settleUnavailable(repo); return; }
           paint(repo, data.stargazers_count as number);
           cache[repo] = { count: data.stargazers_count, at: Date.now(), ok: true };
           save();
         } catch {
           // Keep the build snapshot or unavailable state; never invent a zero.
+          settleUnavailable(repo);
         } finally {
           clearTimeout(timeout);
         }
@@ -186,6 +203,10 @@ const jsonLd = JSON.stringify({
           .filter((value): value is string => Boolean(value))
       )];
       const run = async () => {
+        if (Date.now() < cooldown) {
+          repos.forEach(settleUnavailable);
+          return;
+        }
         let cursor = 0;
         await Promise.all(Array.from({ length: 2 }, async () => {
           while (cursor < repos.length) await load(repos[cursor++]);
