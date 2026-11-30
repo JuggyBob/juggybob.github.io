@@ -1,5 +1,8 @@
 ---
 import type { Project } from '../data/projects';
+import { isPortraitShot } from '../data/projects';
+import TerminalPanel from './TerminalPanel.astro';
+import StarCount from './StarCount.astro';
 
 const { project } = Astro.props as { project: Project };
 const hero = project.hero;
@@ -36,6 +39,9 @@ const isVector = hero.src.endsWith('.svg') || hero.src.endsWith('.gif');
     <span>{project.kind === 'app' ? 'Android app' : project.kind === 'desktop' ? 'Desktop app' : project.kind === 'cli' ? 'CLI + MCP' : 'Evaluation harness'}</span>
     <span>·</span>
     <span>{project.status}</span>
+    <span>·</span>
+    <span class="badge badge--accent" title={project.license}>{project.licenseClass}</span>
+    <StarCount project={project} />
   </div>
 
   <div class="share-bar">
@@ -46,34 +52,45 @@ const isVector = hero.src.endsWith('.svg') || hero.src.endsWith('.gif');
     <a class="hud-label" href={project.docs} target="_blank" rel="noopener noreferrer">Docs</a>
   </div>
 
-  <figure class="project-hero__figure" data-reveal>
-    <div class="project-hero__figure-head">
-      <p class="hud-label text-muted">{project.name} · overview</p>
-      <p class="hud-label text-accent">Screenshot</p>
-    </div>
-    <div class="media-frame media-frame--video">
-      <img
-        src={hero.src}
-        alt={hero.alt}
-        width={isVector ? 720 : 1400}
-        height={isVector ? 405 : 875}
-        loading="eager"
-        decoding="async"
-        fetchpriority="high"
-      />
-      <span class="tick tick--tl" aria-hidden="true"></span>
-      <span class="tick tick--tr" aria-hidden="true"></span>
-      <span class="tick tick--bl" aria-hidden="true"></span>
-      <span class="tick tick--br" aria-hidden="true"></span>
-    </div>
-    <figcaption class="project-hero__figure-caption">
-      <span class="hud-label text-muted">{hero.caption}</span>
-      <span class="hud-label text-faint">01</span>
-    </figcaption>
-  </figure>
+  {
+    project.shots.length ? (
+      <figure class="project-hero__figure" data-reveal>
+        <div class="project-hero__figure-head">
+          <p class="hud-label text-muted">{project.name} · overview</p>
+          <p class="hud-label text-accent">Screenshot</p>
+        </div>
+        <div class={`media-frame ${isPortraitShot(hero.src) ? 'media-frame--portrait' : 'media-frame--video'}`}>
+          <img
+            src={hero.src}
+            alt={hero.alt}
+            width={isVector ? 720 : 1400}
+            height={isVector ? 405 : 875}
+            loading="eager"
+            decoding="async"
+            fetchpriority="high"
+          />
+          <span class="tick tick--tl" aria-hidden="true"></span>
+          <span class="tick tick--tr" aria-hidden="true"></span>
+          <span class="tick tick--bl" aria-hidden="true"></span>
+          <span class="tick tick--br" aria-hidden="true"></span>
+        </div>
+        <figcaption class="project-hero__figure-caption">
+          <span class="hud-label text-muted">{hero.caption}</span>
+          <span class="hud-label text-faint">01</span>
+        </figcaption>
+      </figure>
+    ) : (
+      <div class="project-hero__terminal" data-reveal>
+        <TerminalPanel project={project} />
+      </div>
+    )
+  }
 </header>
 
 <style>
+  .project-hero__terminal {
+    margin-top: 3.5rem;
+  }
   .project-hero__figure {
     margin-top: 3.5rem;
     border: 1px solid var(--line);

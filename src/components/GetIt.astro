@@ -18,7 +18,9 @@ const body =
     : project.kind === 'desktop'
       ? 'Windows builds are published on GitHub with checksums. The repository contains the source, architecture notes and supported-format documentation.'
       : project.kind === 'cli'
-        ? 'The source, contracts and MCP documentation live in the repository. Where a crate is published, it is linked below; otherwise build from the checked-out source.'
+        ? project.downloads
+          ? 'Prebuilt binaries for the supported platforms are attached to the GitHub release, alongside checksums. The crate and source installation are also available, with contracts and MCP documentation in the repository.'
+          : 'The source, contracts and MCP documentation live in the repository. Where a crate is published, it is linked below; otherwise build from the checked-out source.'
         : 'There is no installer and no graphical interface. Clone the repository, start an OpenAI-compatible local model server and run one of the Python suites.';
 
 const checks =
@@ -26,7 +28,15 @@ const checks =
     ? ['No account', 'No tracking', 'Checksums published']
     : project.kind === 'desktop'
       ? ['Runs locally', 'No account', 'Checksums published']
-      : ['Local-first', 'No hosted service', 'Source available'];
+      : ['Local-first', 'No hosted service', 'Public repository'];
+
+const primaryTarget = project.slug === 'polymath' ? project.docs : project.releases;
+const primaryLabel =
+  project.slug === 'polymath'
+    ? 'Read the documentation'
+    : project.kind === 'cli' || project.kind === 'harness'
+      ? 'View repository releases'
+      : 'Latest release';
 ---
 
 <div class="getit">
@@ -51,8 +61,8 @@ const checks =
 
   <div class="getit__side" data-reveal>
     <p class="hud-label text-faint">{project.version === 'unversioned' ? 'No semantic version' : `Version ${project.version}`}</p>
-    <a class="btn btn--primary btn--wide hud-label" href={project.releases} target="_blank" rel="noopener noreferrer">
-      {project.kind === 'cli' || project.kind === 'harness' ? 'View repository releases' : 'Latest release'}
+    <a class="btn btn--primary btn--wide hud-label" href={primaryTarget} target="_blank" rel="noopener noreferrer">
+      {primaryLabel}
     </a>
     <a class="btn btn--secondary btn--wide hud-label" href={project.repo} target="_blank" rel="noopener noreferrer">Source code</a>
     <div class="link-list">
@@ -72,7 +82,24 @@ const checks =
           </a>
         )
       }
+      <a href={project.licenseUrl} target="_blank" rel="noopener noreferrer" title={project.license}>
+        <span>Licence · {project.licenseClass}</span><small>{project.license}</small>
+      </a>
     </div>
+    {
+      project.downloads && (
+        <div style="margin-top:1.5rem">
+          <p class="hud-label text-accent">Prebuilt binaries</p>
+          <div class="link-list">
+            {project.downloads.map((download) => (
+              <a href={download.url} target="_blank" rel="noopener noreferrer">
+                <span>{download.label}</span><small>release asset</small>
+              </a>
+            ))}
+          </div>
+        </div>
+      )
+    }
   </div>
 </div>
 

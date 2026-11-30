@@ -7,6 +7,10 @@ export const site = {
   tagline: 'Independent software for the gym, the maths desk, the game shelf, the codebase and the agent workflow.',
   github: 'https://github.com/JuggyBob',
   githubHandle: 'JuggyBob',
+  youtubeMain: 'https://youtube.com/@juggybob',
+  youtubeCoding: 'https://youtube.com/@juggycode',
+  discord: 'https://discord.com/users/832759800076959785',
+  email: 'coding.ivan2010@gmail.com',
   url: 'https://juggybob.github.io',
 } as const;
 

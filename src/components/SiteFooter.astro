@@ -1,6 +1,7 @@
 ---
 import { site } from '../data/site';
 import { projects } from '../data/projects';
+import SocialLinks from './SocialLinks.astro';
 ---
 
 <footer class="site-footer">
@@ -48,12 +49,13 @@ import { projects } from '../data/projects';
           <li><a href={site.github} target="_blank" rel="noopener noreferrer">GitHub profile</a></li>
           <li><a href="https://github.com/JuggyBob?tab=repositories" target="_blank" rel="noopener noreferrer">All repositories</a></li>
         </ul>
+        <SocialLinks />
       </nav>
     </div>
 
     <div class="footer-bottom hud-label text-faint">
       <span>© 2026 Ivan · JuggyBob</span>
-      <span>Hand-written, not an official benchmark. No Discord, no tracking.</span>
+      <span>Original items, not an official benchmark. No tracking.</span>
     </div>
   </div>
 </footer>

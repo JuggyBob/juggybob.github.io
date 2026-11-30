@@ -68,4 +68,4 @@ The `public/img/` assets are copies of real screenshots from each project's repo
 
 ## Accuracy
 
-Every description is grounded in the project's README, changelog, release notes, documentation and genuine screenshots. Where a project has no graphical interface, the site shows a terminal panel instead of inventing a screenshot. Benchmark-style items are explicitly described as hand-written and unofficial. No Discord server, issue form or other service that does not exist is presented.
+Every description is grounded in the project's README, changelog, release notes, documentation and genuine screenshots. Where a project has no graphical interface, the site shows a terminal panel instead of inventing a screenshot. Benchmark-style items are described as original and unofficial - written in the style of known suites, not taken from them - and AI-assisted and agentic workflows are disclosed as implementation tools. No Discord server or issue form is presented; the Discord link points to Ivan's own profile.

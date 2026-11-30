@@ -4,7 +4,9 @@ import SectionFrame from '../components/SectionFrame.astro';
 import Orbit from '../components/Orbit.astro';
 import AppCard from '../components/AppCard.astro';
 import FinalCta from '../components/FinalCta.astro';
+import SocialLinks from '../components/SocialLinks.astro';
 import { projects } from '../data/projects';
+import { isPortraitShot } from '../data/projects';
 import { site } from '../data/site';
 ---
 
@@ -16,7 +18,7 @@ import { site } from '../data/site';
       <div class="hero-copy">
         <h1 class="font-display">Nine <em class="font-serif">independent</em> software projects.</h1>
         <p class="lede">
-          I am Ivan, a 16-year-old programmer who builds and maintains everything under the name JuggyBob.
+          I am Ivan, a 16-year-old programmer who builds and maintains everything under the name JuggyBob, using AI-assisted workflows as tools.
           Android apps, a Windows media studio, a code analyser and Rust tools for AI agents.
         </p>
         <div class="hero-actions">
@@ -25,7 +27,7 @@ import { site } from '../data/site';
         </div>
         <p class="hero-meta hud-label">
           <span>Android · Windows · CLI</span>
-          <span>Open source</span>
+          <span>Mixed licences</span>
           <span>Single maintainer</span>
         </p>
         <a class="hero-link hud-label" href="/#about">About Ivan ↓</a>
@@ -38,7 +40,7 @@ import { site } from '../data/site';
       <div>
         <h2 class="font-display">A small catalogue of <em class="font-serif">finished</em> work.</h2>
         <p class="lede" style="margin-top:1.5rem">
-          Every project below is something I designed, implemented, tested and released myself. Pick any one of them to read what it does, see real screenshots and find the source.
+          Every project below is one I designed, tested and released, using AI-assisted workflows as tools for implementation. Pick any one of them to read what it does, see real screenshots and find the source.
         </p>
       </div>
       <nav class="icon-grid" aria-label="Projects">
@@ -68,7 +70,7 @@ import { site } from '../data/site';
               <p class="hud-label text-faint">{String(index + 1).padStart(2, '0')}</p>
             </div>
             <a href={`/apps/${project.slug}/`}>
-              <div class="media-frame">
+              <div class={`media-frame ${isPortraitShot(project.hero.src) ? 'media-frame--portrait' : ''}`}>
                 <img src={project.hero.src} alt={project.hero.alt} width="1400" height="875" loading="lazy" decoding="async" />
                 <span class="shot-figure__full">Open project ↗</span>
               </div>
@@ -102,11 +104,12 @@ import { site } from '../data/site';
           <a class="btn btn--primary hud-label" href={site.github} target="_blank" rel="noopener noreferrer">GitHub</a>
           <a class="btn btn--secondary hud-label" href="/apps/">All projects</a>
         </div>
+        <SocialLinks compact />
       </div>
     </div>
   </SectionFrame>
 
-  <SectionFrame id="start" index="04" label="Start exploring" note="Free and open source">
+  <SectionFrame id="start" index="04" label="Start exploring" note="Free to explore">
     <FinalCta />
   </SectionFrame>
 </BaseLayout>

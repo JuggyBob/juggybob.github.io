@@ -1,5 +1,7 @@
 ---
 import type { Project } from '../data/projects';
+import { isPortraitShot } from '../data/projects';
+import StarCount from './StarCount.astro';
 
 interface Props {
   project: Project;
@@ -23,7 +25,7 @@ const shot = project.hero;
     <p class="hud-label text-faint">{project.category}</p>
   </div>
 
-  <div class="app-card__shot media-frame">
+  <div class={`app-card__shot media-frame ${isPortraitShot(shot.src) ? 'media-frame--portrait' : ''}`}>
     <img
       src={shot.src}
       alt={shot.alt}
@@ -45,7 +47,8 @@ const shot = project.hero;
 
   <div class="app-card__badges">
     <span class="badge">{project.platforms}</span>
-    <span class="badge badge--accent">{project.status}</span>
+    <span class="badge badge--accent" title={project.license}>{project.licenseClass}</span>
+    <StarCount project={project} />
   </div>
 
   <span class="app-card__explore hud-label">

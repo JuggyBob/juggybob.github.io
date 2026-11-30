@@ -8,6 +8,7 @@
  */
 
 import { latestReleases } from './latest-releases';
+import { latestStars } from './latest-stars';
 
 export type ProjectKind = 'app' | 'desktop' | 'cli' | 'harness';
 
@@ -45,6 +46,14 @@ export interface Project {
   shots: Shot[];
   features: Feature[];
   platforms: string;
+  /** Verified licence facts, checked against LICENSE files and package metadata. */
+  license: string;
+  licenseClass: 'Open source' | 'Source available' | 'No license specified';
+  licenseUrl: string;
+  /** Verified prebuilt release assets, where the project publishes binaries. */
+  downloads?: { label: string; url: string }[];
+  /** Build-time GitHub star snapshot; null when the API could not be reached. */
+  stars?: number | null;
   /** Fallback public version; replaced by the latest GitHub release when available. */
   version: string;
   repo: string;
@@ -101,6 +110,9 @@ export const projects: Project[] = [
       feature('Your data stays yours', 'Portable .ironpulse ZIP exports with checksums, automatic backups to a folder you choose, and an update checker that verifies what it downloads.'),
     ],
     platforms: 'Android 7.1+ · portrait',
+    license: 'PolyForm Noncommercial 1.0.0 (CC BY-NC-SA 4.0 for files at or before v3.0.0)',
+    licenseClass: 'Source available',
+    licenseUrl: 'https://github.com/JuggyBob/IronPulse/blob/main/LICENSE',
     version: '5.2.0',
     repo: 'https://github.com/JuggyBob/IronPulse',
     issues: 'https://github.com/JuggyBob/IronPulse/issues',
@@ -149,6 +161,9 @@ export const projects: Project[] = [
       feature('Personalised and private', 'Seven languages, sixty-three fonts, four themes, custom accents, local history and no account, advertising or tracking.'),
     ],
     platforms: 'Android 8.0+ · portrait',
+    license: 'PolyForm Noncommercial 1.0.0',
+    licenseClass: 'Source available',
+    licenseUrl: 'https://github.com/JuggyBob/CalculatorSuiteAndroid/blob/main/LICENSE',
     version: '4.0.1',
     repo: 'https://github.com/JuggyBob/CalculatorSuiteAndroid',
     issues: 'https://github.com/JuggyBob/CalculatorSuiteAndroid/issues',
@@ -196,6 +211,9 @@ export const projects: Project[] = [
       feature('Private by default', 'No account, analytics, advertising or API keys. The store feed is the app’s core online feature; the cache stays on the device.'),
     ],
     platforms: 'Android 7.0+ · portrait',
+    license: 'Apache License 2.0',
+    licenseClass: 'Open source',
+    licenseUrl: 'https://github.com/JuggyBob/DiscountHunterAndroid/blob/main/LICENSE',
     version: '1.2.0',
     repo: 'https://github.com/JuggyBob/DiscountHunterAndroid',
     issues: 'https://github.com/JuggyBob/DiscountHunterAndroid/issues',
@@ -239,6 +257,9 @@ export const projects: Project[] = [
       feature('Frozen and offline', 'scc 4.1.0 is pinned at a recorded commit with per-file hashes. No NuGet packages, no network calls and no writes to the analysed folder.'),
     ],
     platforms: 'Windows 10 1809+ / 11 · x64',
+    license: 'MIT License',
+    licenseClass: 'Open source',
+    licenseUrl: 'https://github.com/JuggyBob/CodeScope/blob/main/LICENSE',
     version: '1.0.0',
     repo: 'https://github.com/JuggyBob/CodeScope',
     issues: 'https://github.com/JuggyBob/CodeScope/issues',
@@ -287,6 +308,9 @@ export const projects: Project[] = [
       feature('Pipelines and privacy', 'Visual pipelines, watch folders, a verified queue and searchable history. No account, upload or cloud service is required.'),
     ],
     platforms: 'Windows 10/11 · x64',
+    license: 'Apache License 2.0',
+    licenseClass: 'Open source',
+    licenseUrl: 'https://github.com/JuggyBob/PixelForge/blob/main/LICENSE',
     version: '2.0.0',
     repo: 'https://github.com/JuggyBob/PixelForge',
     issues: 'https://github.com/JuggyBob/PixelForge/issues',
@@ -332,6 +356,9 @@ export const projects: Project[] = [
       feature('Companion, not dependency', 'An egui desktop app shows context, devices, sessions, runs, triage and maintenance. It talks to the CLI through JSON and can be left closed.'),
     ],
     platforms: 'Windows · CLI + optional desktop',
+    license: 'MIT License',
+    licenseClass: 'Open source',
+    licenseUrl: 'https://github.com/JuggyBob/AndroidForge/blob/main/LICENSE',
     version: '1.1.0',
     repo: 'https://github.com/JuggyBob/AndroidForge',
     issues: 'https://github.com/JuggyBob/AndroidForge/issues',
@@ -344,7 +371,7 @@ export const projects: Project[] = [
     index: '07',
     name: 'Decouple Anything',
     category: 'Rust · CLI + MCP',
-    status: 'crate 0.1.0',
+    status: 'v0.1.1 released',
     kind: 'cli',
     tagline: 'Decompose a monolith with proofs.',
     headline: {
@@ -356,7 +383,7 @@ export const projects: Project[] = [
       'A local-first Rust CLI and stdio MCP server for taking a monolith apart safely. It builds a coupling graph, scores seams, plans staged changes, records parity cases and holdouts, benchmarks baseline against candidate, and only then evaluates a fail-closed gate. Every step can be undone byte-for-byte.',
     accent: '#2d81ff',
     accentInk: '#1659c4',
-    icon: '/img/decouple-anything/icon.svg',
+    icon: '/img/decouple-anything/icon.png',
     hero: shot(
       '/img/decouple-anything/demo.svg',
       'A terminal capture of Decouple Anything help and status output.',
@@ -374,20 +401,30 @@ export const projects: Project[] = [
       feature('Byte-exact undo', 'Every applied step has a receipt. Undo restores the previous bytes and a global promotion lock keeps changes ordered.'),
     ],
     platforms: 'Windows / Linux · CLI + stdio MCP',
-    version: '0.1.0',
+    license: 'MIT declared in package metadata; no LICENSE file in the repository',
+    licenseClass: 'No license specified',
+    licenseUrl: 'https://github.com/JuggyBob/decouple-anything/blob/main/Cargo.toml',
+    version: '0.1.1',
     repo: 'https://github.com/JuggyBob/decouple-anything',
     issues: 'https://github.com/JuggyBob/decouple-anything/issues',
-    releases: 'https://github.com/JuggyBob/decouple-anything/releases',
+    releases: 'https://github.com/JuggyBob/decouple-anything/releases/latest',
     docs: 'https://github.com/JuggyBob/decouple-anything/blob/main/README.md',
     crate: 'https://crates.io/crates/decouple-anything',
-    note: 'Published on crates.io as 0.1.0. There are no GitHub releases yet and the README documentation links are partly stale.',
+    note: 'Version 0.1.1 is published on crates.io and as prebuilt binaries for macOS (Intel and Apple Silicon), Windows x64 and Linux x64. The repository declares MIT in package metadata but has no LICENSE file.',
+    downloads: [
+      { label: 'macOS Apple Silicon', url: 'https://github.com/JuggyBob/decouple-anything/releases/download/v0.1.1/decouple-anything-v0.1.1-aarch64-apple-darwin.tar.gz' },
+      { label: 'macOS Intel', url: 'https://github.com/JuggyBob/decouple-anything/releases/download/v0.1.1/decouple-anything-v0.1.1-x86_64-apple-darwin.tar.gz' },
+      { label: 'Windows x64', url: 'https://github.com/JuggyBob/decouple-anything/releases/download/v0.1.1/decouple-anything-v0.1.1-x86_64-pc-windows-msvc.tar.gz' },
+      { label: 'Linux x64', url: 'https://github.com/JuggyBob/decouple-anything/releases/download/v0.1.1/decouple-anything-v0.1.1-x86_64-unknown-linux-gnu.tar.gz' },
+      { label: 'SHA-256 checksums', url: 'https://github.com/JuggyBob/decouple-anything/releases/download/v0.1.1/SHA256SUMS' },
+    ],
   },
   {
     slug: 'repro-anything',
     index: '08',
     name: 'Repro Anything',
     category: 'Rust · CLI + MCP',
-    status: 'crate 0.1.0',
+    status: 'v0.1.1 released',
     kind: 'cli',
     tagline: 'From failure to minimal reproduction.',
     headline: {
@@ -399,7 +436,7 @@ export const projects: Project[] = [
       'A local-first Rust CLI and stdio MCP server that turns an untrusted failure artifact into a bounded causal brief and a minimal reproduction. It ingests stacks, CI archives, Sentry events and agent transcripts with redaction and taint checks, shrinks the failing case deterministically and writes a re-checkable red-to-green proof record.',
     accent: '#e11d74',
     accentInk: '#500724',
-    icon: '/img/repro-anything/icon.svg',
+    icon: '/img/repro-anything/icon.png',
     hero: shot(
       '/img/repro-anything/demo.webp',
       'A terminal capture of Repro Anything running detect, brief and verify.',
@@ -417,20 +454,29 @@ export const projects: Project[] = [
       feature('Honest verdicts', 'Results are frozen as REPRODUCED, NOT_REPRODUCED, INCONCLUSIVE, FIX_PROVEN and related states. The shipped harness currently reports INCONCLUSIVE.'),
     ],
     platforms: 'Windows / Linux · CLI + stdio MCP',
-    version: '0.1.0',
+    license: 'MIT License',
+    licenseClass: 'Open source',
+    licenseUrl: 'https://github.com/JuggyBob/repro-anything/blob/main/LICENSE',
+    version: '0.1.1',
     repo: 'https://github.com/JuggyBob/repro-anything',
     issues: 'https://github.com/JuggyBob/repro-anything/issues',
-    releases: 'https://github.com/JuggyBob/repro-anything/releases',
-    docs: 'https://docs.rs/repro-anything/0.1.0/repro_anything/',
+    releases: 'https://github.com/JuggyBob/repro-anything/releases/latest',
+    docs: 'https://docs.rs/repro-anything/0.1.1/repro_anything/',
     crate: 'https://crates.io/crates/repro-anything',
-    note: 'Published on crates.io as 0.1.0. There are no GitHub releases yet; the only visual asset is an animated terminal demo.',
+    note: 'Version 0.1.1 is published on crates.io and as prebuilt binaries for macOS Apple Silicon, Windows x64 and Linux x64. The visual demo is a real terminal capture.',
+    downloads: [
+      { label: 'macOS Apple Silicon', url: 'https://github.com/JuggyBob/repro-anything/releases/download/v0.1.1/repro-anything-aarch64-apple-darwin.tar.gz' },
+      { label: 'Windows x64', url: 'https://github.com/JuggyBob/repro-anything/releases/download/v0.1.1/repro-anything-x86_64-pc-windows-msvc.zip' },
+      { label: 'Linux x64', url: 'https://github.com/JuggyBob/repro-anything/releases/download/v0.1.1/repro-anything-x86_64-unknown-linux-gnu.tar.gz' },
+      { label: 'SHA-256 checksums', url: 'https://github.com/JuggyBob/repro-anything/releases/download/v0.1.1/SHA256SUMS.all' },
+    ],
   },
   {
     slug: 'polymath',
     index: '09',
     name: 'Polymath',
     category: 'Python · Agent evaluation',
-    status: 'Hand-written harness',
+    status: 'Unofficial harness',
     kind: 'harness',
     tagline: 'A local checkup for coding agents and models.',
     headline: {
@@ -439,13 +485,13 @@ export const projects: Project[] = [
       after: '.',
     },
     summary:
-      'Polymath is a hand-written evaluation harness for locally running, OpenAI-compatible model servers. It submits questions, collects and scores answers, and drives code-repair fixtures in four languages with hidden tests. Its items are written in the style of well-known benchmarks, not taken from them, and results are explicitly single-machine observations rather than official scores.',
+      'Polymath is an original evaluation harness for locally running, OpenAI-compatible model servers, designed and maintained by Ivan with AI-assisted workflows used as tools for implementation. It submits questions, collects and scores answers, and drives code-repair fixtures in four languages with hidden tests. Its items are written in the style of well-known benchmarks, not taken from them, and results are explicitly single-machine observations rather than official scores.',
     accent: '#f59e0b',
     accentInk: '#451a03',
-    icon: '/img/polymath/icon.svg',
+    icon: '/img/polymath/icon.png',
     hero: shot(
-      '/img/polymath/icon.svg',
-      'Polymath monogram.',
+      '/img/polymath/icon.png',
+      'Polymath typographic icon.',
       'No graphical interface · a command-line harness'
     ),
     shots: [],
@@ -458,6 +504,9 @@ export const projects: Project[] = [
       feature('No official claims', 'Items are written in the style of known benchmarks, are not affiliated with them and scores are never presented as official results.'),
     ],
     platforms: 'Python · local model server',
+    license: 'Apache License 2.0',
+    licenseClass: 'Open source',
+    licenseUrl: 'https://github.com/JuggyBob/polymath/blob/main/LICENSE',
     version: 'unversioned',
     repo: 'https://github.com/JuggyBob/polymath',
     issues: 'https://github.com/JuggyBob/polymath/issues',
@@ -481,7 +530,12 @@ export const projects: Project[] = [
 for (const project of projects) {
   const release = latestReleases[project.slug];
   if (release) project.version = release.version;
+  project.stars = latestStars[project.slug]?.count ?? null;
 }
+
+/** Phone captures are portrait; render them in a taller frame. */
+export const isPortraitShot = (src: string): boolean =>
+  /\/img\/(ironpulse|calcsuite|discounthunter)\//.test(src);
 
 export const bySlug = (slug: string): Project => {
   const project = projects.find((item) => item.slug === slug);

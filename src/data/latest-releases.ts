@@ -5,30 +5,20 @@
  * so release versions are resolved while the site is built (or when the dev
  * server starts). Every lookup is best-effort: a timeout, a rate limit or a
  * network failure keeps the version declared in `projects.ts`, so a build can
- * never fail because GitHub is unavailable.
+ * never fail because GitHub is unavailable. The browser refreshes star
+ * counts separately from the public REST API.
  *
  * Set `GITHUB_TOKEN` in the build environment to lift the anonymous REST API
  * rate limit; the token is only read here, on the build machine.
  */
+
+import { REPOSITORIES } from './repositories';
 
 export interface LatestRelease {
   version: string;
   publishedAt: string | null;
   url: string | null;
 }
-
-/** Project slug -> "owner/repository" on GitHub. */
-const REPOSITORIES: Record<string, string> = {
-  ironpulse: 'JuggyBob/IronPulse',
-  calcsuite: 'JuggyBob/CalculatorSuiteAndroid',
-  'discount-hunter': 'JuggyBob/DiscountHunterAndroid',
-  codescope: 'JuggyBob/CodeScope',
-  pixelforge: 'JuggyBob/PixelForge',
-  androidforge: 'JuggyBob/AndroidForge',
-  'decouple-anything': 'JuggyBob/decouple-anything',
-  'repro-anything': 'JuggyBob/repro-anything',
-  polymath: 'JuggyBob/polymath',
-};
 
 const TIMEOUT_MS = 5000;
 
