@@ -1,15 +1,16 @@
 export const site = {
   name: 'JuggyBob',
   author: 'Ivan',
-  title: 'JuggyBob — nine independent software projects',
+  title: 'JuggyBob — eleven independent software projects',
   description:
-    'Nine projects by Ivan (JuggyBob): Android apps, Windows media and analysis tools, and Rust developer utilities for agents. Built and maintained independently.',
+    'Eleven projects by Ivan (JuggyBob): Android apps for training, sleep, electronics and deals, Windows media and analysis tools, and Rust developer utilities for agents. Built and maintained independently.',
   tagline: 'Independent software for the gym, the maths desk, the game shelf, the codebase and the agent workflow.',
   github: 'https://github.com/JuggyBob',
   githubHandle: 'JuggyBob',
   youtubeMain: 'https://youtube.com/@juggybob',
   youtubeCoding: 'https://youtube.com/@juggycode',
   discord: 'https://discord.com/users/832759800076959785',
+  linkedin: 'https://www.linkedin.com/in/ivan-bizimoski-39442143a/',
   email: 'coding.ivan2010@gmail.com',
   url: 'https://juggybob.github.io',
 } as const;

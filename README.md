@@ -1,6 +1,6 @@
 # juggybob.github.io
 
-Portfolio for **Ivan**, published under the online alias **JuggyBob**. Nine independent projects, each with a detailed presentation, real screenshots, source links and an issue tracker.
+Portfolio for **Ivan**, published under the online alias **JuggyBob**. Eleven independent projects, each with a detailed presentation, real screenshots, source links and an issue tracker.
 
 Live site: <https://juggybob.github.io/>
 
@@ -8,8 +8,8 @@ Live site: <https://juggybob.github.io/>
 
 | Route | Content |
 | --- | --- |
-| `/` | Hero, nine-project catalogue, selected screens, about Ivan, final CTA |
-| `/apps/` | Project index with all nine cards |
+| `/` | Hero, eleven-project catalogue, selected screens, about Ivan, final CTA |
+| `/apps/` | Project index with all eleven cards |
 | `/apps/ironpulse/` | Android workout logger |
 | `/apps/calcsuite/` | Android calculator and mathematics toolkit |
 | `/apps/discount-hunter/` | Android game-deal feed |
@@ -53,11 +53,11 @@ Add `?theme=light` or `?theme=dark` to any URL to preview a specific theme witho
 ```text
 src/assets/fonts/     self-hosted variable web fonts
 src/components/       navigation, section shell, cards, hero, features, shots, get-it
-src/data/             site metadata and the single source of truth for nine projects
+src/data/             site metadata and the single source of truth for eleven projects
 src/layouts/          BaseLayout (head, SEO, theme, navigation, footer)
 src/pages/            homepage, project index, dynamic [slug] detail route, 404
 src/styles/           global design tokens and base styles
-public/img/           copied, genuine screenshots and icons for all nine projects
+public/img/           copied, genuine screenshots and icons for all eleven projects
 ```
 
 The `public/img/` assets are copies of real screenshots from each project's repository. Original application repositories are never modified. A verified ZIP backup of the pre-overhaul site is stored under `A:\Projects\Archive\Backups\JuggyBobWebsite\` with a matching `_archive-manifest_JuggyBobWebsite_*.txt`.

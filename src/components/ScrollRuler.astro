@@ -2,8 +2,9 @@
 /**
  * A dependency-free, Astro-native take on ArtCraft's "scroll ruler": a fixed
  * right-hand instrument with a 1:1 tick track, a moving needle, a rolling
- * three-digit percentage and section letters that materialise and ride the
- * rail as the visitor scrolls. Native document scrolling is never hijacked.
+ * three-digit percentage and section letters that queue at the bottom of the
+ * viewport, ride the rail reading upward, then flip into full horizontal
+ * titles stacked under the navigation. Native scrolling is never hijacked.
  */
 const ticks = Array.from({ length: 101 }, (_, p) => ({
   p,
@@ -14,15 +15,14 @@ const digits = '0123456789'.split('');
 
 <div
   class="ruler"
-  data-ruler
   role="scrollbar"
   tabindex="0"
   aria-label="Page position"
   aria-orientation="vertical"
-  aria-controls="main"
   aria-valuemin="0"
   aria-valuemax="100"
   aria-valuenow="0"
+  aria-valuetext="0%"
 >
   <div class="ruler__frost" aria-hidden="true"></div>
 
@@ -40,7 +40,7 @@ const digits = '0123456789'.split('');
   <div class="ruler__needle" data-ruler-needle aria-hidden="true">
     <span class="ruler__needle-line"></span>
     <span class="ruler__readout" data-ruler-readout>
-      <span class="ruler-digits" data-ruler-digits>
+      <span class="ruler-digits">
         {[0, 1, 2].map(() => (
           <span class="ruler-digit-col" data-digit-column>
             {digits.map((digit) => <span>{digit}</span>)}
@@ -50,8 +50,12 @@ const digits = '0123456789'.split('');
       <span class="ruler__percent">%</span>
     </span>
   </div>
+</div>
 
-  <div class="ruler__letters" data-ruler-letters aria-hidden="true"></div>
+<div class="ruler__letters-layer" aria-hidden="true">
+  <div class="ruler__pool ruler__pool--top" data-ruler-pool-top></div>
+  <div class="ruler__pool ruler__pool--bottom" data-ruler-pool-bottom></div>
+  <div class="ruler__letters" data-ruler-letters></div>
 </div>
 
 <style>
@@ -66,10 +70,15 @@ const digits = '0123456789'.split('');
     overflow: hidden;
     cursor: crosshair;
     pointer-events: auto;
+    display: none;
   }
   .ruler:focus-visible {
     outline: 2px solid var(--accent-ink);
     outline-offset: -2px;
+  }
+  :global(html[data-ruler='on']) .ruler,
+  :global(html[data-ruler='static']) .ruler {
+    display: block;
   }
   :global(html[data-ruler='off']) .ruler {
     display: none;
@@ -186,31 +195,67 @@ const digits = '0123456789'.split('');
     height: 1em;
   }
 
+  /* Letters live in their own viewport layer so horizontal titles can extend
+     left out of the 60px rail over the page gutter, exactly like ArtCraft. */
+  .ruler__letters-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 41;
+    pointer-events: none;
+    overflow: visible;
+    display: none;
+  }
+  :global(html[data-ruler='on']) .ruler__letters-layer {
+    display: block;
+  }
+  .ruler__pool {
+    position: absolute;
+    right: 0;
+    width: min(460px, 44vw);
+    opacity: 0;
+    transition: opacity 220ms linear;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  .ruler__pool--top {
+    top: 0;
+    height: 200px;
+    background: radial-gradient(115% 100% at 100% 0%, color-mix(in srgb, var(--bg) 93%, transparent), transparent 72%);
+    mask-image: radial-gradient(115% 100% at 100% 0%, #000 72%, transparent 100%);
+    -webkit-mask-image: radial-gradient(115% 100% at 100% 0%, #000 72%, transparent 100%);
+  }
+  .ruler__pool--bottom {
+    bottom: 0;
+    height: 170px;
+    background: radial-gradient(115% 100% at 100% 100%, color-mix(in srgb, var(--bg) 93%, transparent), transparent 72%);
+    mask-image: radial-gradient(115% 100% at 100% 100%, #000 72%, transparent 100%);
+    -webkit-mask-image: radial-gradient(115% 100% at 100% 100%, #000 72%, transparent 100%);
+  }
   .ruler__letters {
     position: absolute;
     inset: 0;
-    pointer-events: none;
   }
+  /* Runtime-created spans never receive Astro's scope attribute. */
   :global(.ruler-letter) {
     position: absolute;
     left: 0;
     top: 0;
-    width: 100%;
-    text-align: center;
+    width: auto;
+    white-space: pre;
     font-family: var(--font-display);
-    font-size: 34px;
+    font-size: 30px;
     font-weight: 620;
     font-stretch: 118%;
     line-height: 1;
     color: var(--ink-strong);
     text-shadow: 0 0 4px var(--bg), 0 0 10px var(--bg);
     will-change: transform, opacity;
-    transform-origin: center;
-    transition: opacity 180ms linear;
+    transform-origin: center center;
   }
 
   @media (max-width: 1399px) {
-    :global(html[data-ruler]) .ruler {
+    :global(html[data-ruler]) .ruler,
+    :global(html[data-ruler]) .ruler__letters-layer {
       display: none;
     }
   }
@@ -218,12 +263,11 @@ const digits = '0123456789'.split('');
     .ruler__tick-line,
     .ruler__tick-label {
       animation: none;
-      opacity: 0.45;
     }
     .ruler-digit-col {
       transition: none;
     }
-    .ruler__letters {
+    .ruler__letters-layer {
       display: none;
     }
   }
@@ -236,13 +280,28 @@ const digits = '0123456789'.split('');
     const track = rail.querySelector<HTMLElement>('[data-ruler-track]');
     const needle = rail.querySelector<HTMLElement>('[data-ruler-needle]');
     const readout = rail.querySelector<HTMLElement>('[data-ruler-readout]');
-    const letterHost = rail.querySelector<HTMLElement>('[data-ruler-letters]');
+    const letterHost = document.querySelector<HTMLElement>('[data-ruler-letters]');
+    const poolTop = document.querySelector<HTMLElement>('[data-ruler-pool-top]');
+    const poolBottom = document.querySelector<HTMLElement>('[data-ruler-pool-bottom]');
     const lines = [...rail.querySelectorAll<HTMLElement>('[data-tick-line]')];
     const columns = [...rail.querySelectorAll<HTMLElement>('[data-digit-column]')];
 
     const NAV_H = 48;
     const PAD = 12;
     const BASE = NAV_H + PAD;
+    const HEADING_PX = 30;
+    const RS = 18 / HEADING_PX;
+    const QS = 15 / HEADING_PX;
+    const TOP_LINE = NAV_H + 28;
+    const CURRENT_GAP = 26;
+    const QUEUE_SLOT = 21;
+    const QUEUE_PAD = 36;
+    const TEXT_PAD = 10;
+    const FLIP_ZONE = 200;
+    const DETACH_ZONE = 240;
+    const STAGGER = 0.16;
+    const ARC = 28;
+    const QUEUE_ALPHA = 0.45;
     const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
     const easeInOut = (t: number) =>
       t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -253,82 +312,259 @@ const digits = '0123456789'.split('');
       root.dataset.ruler = !fine.matches ? 'off' : reduced.matches ? 'static' : 'on';
     };
     setMode();
-    fine.addEventListener('change', () => { setMode(); request(); });
-    reduced.addEventListener('change', () => { setMode(); request(); });
 
     let docH = document.documentElement.scrollHeight;
     let vh = window.innerHeight;
     let lastY = window.scrollY;
     let velocity = 0;
     let frame = 0;
+    let lastFrame = 0;
     let prevPct = -1;
     const prevDigits = [-1, -1, -1];
+    let railLeft = 0;
+    let railCenterX = 0;
 
-    const measure = () => {
-      docH = document.documentElement.scrollHeight;
-      vh = window.innerHeight;
-      if (track) track.style.height = `${docH}px`;
-      request();
+    type Letter = { el: HTMLSpanElement; char: string };
+    type Pose = { x: number; y: number; rot: number; scale: number; alpha: number };
+    type Group = {
+      section: HTMLElement;
+      letters: Letter[];
+      adv: number[];
+      cum: number[];
+      total: number;
+      anchor: number;
+      flipP: number;
+      detachP: number;
+      rank: number;
+    };
+    let groups: Group[] = [];
+
+    const measureLetters = () => {
+      for (const group of groups) {
+        group.adv = group.letters.map((letter) => letter.el.offsetWidth);
+        group.cum = [];
+        let sum = 0;
+        for (const adv of group.adv) {
+          group.cum.push(sum);
+          sum += adv;
+        }
+        group.total = sum;
+        if (group.total <= 0) {
+          group.adv = group.letters.map((letter) => (letter.char === ' ' ? 9 : 19));
+          group.cum = [];
+          sum = 0;
+          for (const adv of group.adv) {
+            group.cum.push(sum);
+            sum += adv;
+          }
+          group.total = sum;
+        }
+      }
     };
 
-    // Build one letter group per labelled section, in document order.
-    type Letter = { el: HTMLSpanElement; index: number; total: number };
-    type Group = { section: HTMLElement; letters: Letter[] };
-    let groups: Group[] = [];
     const buildLetters = () => {
       if (!letterHost) return;
       letterHost.replaceChildren();
       groups = [...document.querySelectorAll<HTMLElement>('[data-ruler-label]')].map((section) => {
         const text = (section.dataset.rulerLabel || '').toUpperCase().replace(/\s+/g, ' ').trim();
-        const letters: Letter[] = [];
         const holder = document.createElement('div');
-        holder.className = 'ruler__group';
+        const letters: Letter[] = [];
         for (const char of text) {
-          if (char === ' ') continue;
           const el = document.createElement('span');
           el.className = 'ruler-letter';
           el.textContent = char;
           holder.appendChild(el);
-          letters.push({ el, index: letters.length, total: text.replace(/ /g, '').length });
+          letters.push({ el, char });
         }
         letterHost.appendChild(holder);
-        return { section, letters };
+        return {
+          section,
+          letters,
+          adv: [],
+          cum: [],
+          total: 0,
+          anchor: 0,
+          flipP: 0,
+          detachP: 0,
+          rank: 0,
+        };
       });
+      measureLetters();
     };
 
-    const paintLetters = () => {
-      if (root.dataset.ruler !== 'on') return;
-      const span = Math.max(1, vh - NAV_H - 2 * PAD);
-      const marker = vh * 0.45;
+    const cacheAnchors = () => {
+      const rect = rail.getBoundingClientRect();
+      railLeft = rect.left;
+      railCenterX = rect.left + rect.width / 2;
       for (const group of groups) {
-        const rect = group.section.getBoundingClientRect();
-        const active = rect.top <= marker && rect.bottom > marker;
-        const approach = clamp01((marker - rect.top) / Math.max(1, vh * 0.2));
-        const tickY = Math.max(130, BASE + clamp01(group.section.offsetTop / Math.max(1, docH)) * span);
-        for (const { el, index, total } of group.letters) {
-          if (!active) {
-            el.style.opacity = '0';
-            continue;
-          }
-          const sf = 0.16;
-          const extent = 1 + (total - 1) * sf;
-          const pi = clamp01(approach * extent - index * sf);
-          const e = easeInOut(pi);
-          const queueY = vh - 18 - (total - index) * 13;
-          const rideY = tickY - (total / 2 - index) * 11;
-          const y = queueY + (rideY - queueY) * e;
-          const arc = -28 * 4 * e * (1 - e);
-          const rot = -90 * e;
-          const scale = 1 - 0.41 * e;
-          el.style.transform = `translate3d(${arc.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
-          el.style.opacity = String(Math.min(1, pi * 1.4));
-        }
+        group.anchor = group.section.getBoundingClientRect().top + window.scrollY;
       }
     };
 
-    const draw = () => {
+    const measure = () => {
+      docH = document.documentElement.scrollHeight;
+      vh = window.innerHeight;
+      if (track) track.style.height = `${docH}px`;
+      cacheAnchors();
+      request();
+    };
+
+    const resetMotion = () => {
+      lastY = window.scrollY;
+      velocity = 0;
+      lastFrame = 0;
+      if (root.dataset.ruler !== 'on') {
+        for (const line of lines) line.style.transform = '';
+        for (const group of groups) {
+          for (const letter of group.letters) {
+            letter.el.style.transform = '';
+            letter.el.style.opacity = '0';
+          }
+        }
+        if (poolTop) poolTop.style.opacity = '0';
+        if (poolBottom) poolBottom.style.opacity = '0';
+      } else {
+        measureLetters();
+        cacheAnchors();
+      }
+    };
+
+    fine.addEventListener('change', () => { setMode(); resetMotion(); request(); });
+    reduced.addEventListener('change', () => { setMode(); resetMotion(); request(); });
+
+    const horizPose = (group: Group, i: number, yLine: number, scale: number, alpha: number): Pose => {
+      const along = (group.cum[i] + group.adv[i] / 2) * scale;
+      const width = group.total * scale;
+      return {
+        x: railLeft - TEXT_PAD - (width - along),
+        y: yLine,
+        rot: 0,
+        scale,
+        alpha,
+      };
+    };
+
+    const ridePose = (group: Group, i: number, top: number, alpha: number): Pose => ({
+      x: railCenterX,
+      y: top + (group.total - (group.cum[i] + group.adv[i] / 2)) * RS,
+      rot: -90,
+      scale: RS,
+      alpha,
+    });
+
+    const paintLetters = () => {
+      if (root.dataset.ruler !== 'on') return;
+      const scrollY = window.scrollY;
+      const maxScroll = Math.max(1, docH - vh);
+      const progress = clamp01(scrollY / maxScroll);
+      const drift = BASE - progress * (NAV_H + 2 * PAD);
+      const threshold = vh * 0.12;
+      const count = groups.length;
+      if (!count) return;
+
+      const vOf = (group: Group) => group.anchor - scrollY + drift;
+
+      for (const group of groups) {
+        let flip = clamp01((threshold + FLIP_ZONE - vOf(group)) / FLIP_ZONE);
+        if (group.anchor - maxScroll > threshold) {
+          const endStart = Math.max(0, maxScroll - FLIP_ZONE);
+          flip = Math.max(flip, clamp01((scrollY - endStart) / FLIP_ZONE));
+        }
+        if (group.anchor <= NAV_H + 8) flip = 1;
+        group.flipP = flip;
+      }
+
+      const queueY = new Array<number>(count);
+      const detachP = new Array<number>(count);
+      let below = 0;
+      for (let wi = count - 1; wi >= 0; wi--) {
+        const group = groups[wi];
+        const yq = vh - QUEUE_PAD - QUEUE_SLOT * below;
+        queueY[wi] = yq;
+        const rideLen = group.total * RS;
+        const detach = clamp01((yq + DETACH_ZONE - (vOf(group) + rideLen)) / DETACH_ZONE);
+        detachP[wi] = detach;
+        group.detachP = detach;
+        below += 1 - detach;
+      }
+
+      let rank = 0;
+      for (const group of groups) {
+        group.rank = rank;
+        if (group.flipP >= 1) rank++;
+      }
+      let latestFlipped = -1;
+      let flippingWi = -1;
+      groups.forEach((group, wi) => {
+        if (group.flipP >= 1) latestFlipped = wi;
+        if (group.flipP > 0 && group.flipP < 1) flippingWi = wi;
+      });
+      const flipShift = flippingWi >= 0 ? groups[flippingWi].flipP : 0;
+
+      groups.forEach((group, wi) => {
+        const v = vOf(group);
+        const rideLen = group.total * RS;
+        let p = 1;
+        let reverse = false;
+        let fromPose: (i: number) => Pose;
+        let toPose: (i: number) => Pose;
+
+        if (group.flipP > 0) {
+          if (group.flipP >= 1) {
+            const demote = wi === latestFlipped ? flipShift : 1;
+            const yLine = TOP_LINE + group.rank * QUEUE_SLOT + CURRENT_GAP * (1 - demote);
+            const sc = 1 - (1 - QS) * demote;
+            const al = 1 - (1 - QUEUE_ALPHA) * demote;
+            fromPose = toPose = (i) => horizPose(group, i, yLine, sc, al);
+          } else {
+            reverse = true;
+            p = group.flipP;
+            fromPose = (i) => ridePose(group, i, v, QUEUE_ALPHA);
+            const yLine = TOP_LINE + group.rank * QUEUE_SLOT + CURRENT_GAP;
+            toPose = (i) => horizPose(group, i, yLine, 1, 1);
+          }
+        } else if (group.detachP < 1) {
+          reverse = true;
+          p = group.detachP;
+          const yq = queueY[wi];
+          fromPose = (i) => horizPose(group, i, yq, QS, QUEUE_ALPHA);
+          toPose = (i) => ridePose(group, i, yq - rideLen, QUEUE_ALPHA);
+        } else {
+          fromPose = toPose = (i) => ridePose(group, i, v, QUEUE_ALPHA);
+        }
+
+        const letters = group.letters.length;
+        const extent = 1 + (letters - 1) * STAGGER;
+        group.letters.forEach(({ el }, i) => {
+          const a = fromPose(i);
+          const b = toPose(i);
+          const si = reverse ? letters - 1 - i : i;
+          const pi = p >= 1 && (fromPose === toPose) ? 1 : clamp01(p * extent - si * STAGGER);
+          const e = easeInOut(pi);
+          const cx = (a.x + b.x) / 2 - ARC;
+          const cy = (a.y + b.y) / 2;
+          const u = 1 - e;
+          const x = u * u * a.x + 2 * u * e * cx + e * e * b.x;
+          const y = u * u * a.y + 2 * u * e * cy + e * e * b.y;
+          const rot = a.rot + (b.rot - a.rot) * e;
+          const sc = a.scale + (b.scale - a.scale) * e;
+          const al = a.alpha + (b.alpha - a.alpha) * e;
+          el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,-50%) rotate(${rot.toFixed(1)}deg) scale(${sc.toFixed(3)})`;
+          el.style.opacity = String(clamp01(al));
+        });
+      });
+
+      if (poolTop) poolTop.style.opacity = groups.some((g) => g.flipP > 0) ? '1' : '0';
+      if (poolBottom) poolBottom.style.opacity = groups.some((g) => g.detachP < 1) ? '1' : '0';
+    };
+
+    const draw = (now?: number) => {
       frame = 0;
       if (!track || !needle) return;
+      const ts = typeof now === 'number' ? now : performance.now();
+      const dtMs = lastFrame ? Math.min(100, Math.max(1, ts - lastFrame)) : 16;
+      lastFrame = ts;
+      const dt = dtMs / 1000;
       const scrollY = window.scrollY;
       const maxScroll = Math.max(1, docH - vh);
       const progress = clamp01(scrollY / maxScroll);
@@ -344,6 +580,7 @@ const digits = '0123456789'.split('');
       if (pct !== prevPct) {
         prevPct = pct;
         rail.setAttribute('aria-valuenow', String(pct));
+        rail.setAttribute('aria-valuetext', `${pct}%`);
         const str = String(pct).padStart(3, '0');
         columns.forEach((column, c) => {
           const digit = str.charCodeAt(c) - 48;
@@ -354,11 +591,10 @@ const digits = '0123456789'.split('');
         });
       }
 
+      const raw = (scrollY - lastY) / dt;
+      lastY = scrollY;
       if (root.dataset.ruler === 'on') {
-        const dt = 1 / 60;
-        const raw = (scrollY - lastY) / dt;
-        velocity += (raw - velocity) * 0.25;
-        lastY = scrollY;
+        velocity += (raw - velocity) * (1 - Math.exp(-6 * dt));
         const velNorm = clamp01(Math.abs(velocity) / 3000);
         const needleDocY = progress * docH;
         for (const line of lines) {
@@ -367,8 +603,15 @@ const digits = '0123456789'.split('');
           const boost = dist < 180 ? velNorm * Math.pow(1 - dist / 180, 2) : 0;
           line.style.transform = `scaleX(${(1 + 0.6 * boost).toFixed(3)})`;
         }
+        cacheAnchorsLight();
         paintLetters();
       }
+    };
+
+    const cacheAnchorsLight = () => {
+      const rect = rail.getBoundingClientRect();
+      railLeft = rect.left;
+      railCenterX = rect.left + rect.width / 2;
     };
 
     const request = () => {
@@ -378,10 +621,10 @@ const digits = '0123456789'.split('');
     rail.addEventListener('keydown', (event) => {
       const max = Math.max(1, docH - vh);
       let target: number | null = null;
-      if (event.key === 'ArrowDown') target = window.scrollY + vh * 0.01;
-      if (event.key === 'ArrowUp') target = window.scrollY - vh * 0.01;
-      if (event.key === 'PageDown') target = window.scrollY + vh * 0.1;
-      if (event.key === 'PageUp') target = window.scrollY - vh * 0.1;
+      if (event.key === 'ArrowDown') target = window.scrollY + (event.shiftKey ? vh * 0.5 : vh * 0.1);
+      if (event.key === 'ArrowUp') target = window.scrollY - (event.shiftKey ? vh * 0.5 : vh * 0.1);
+      if (event.key === 'PageDown') target = window.scrollY + vh * 0.9;
+      if (event.key === 'PageUp') target = window.scrollY - vh * 0.9;
       if (event.key === 'Home') target = 0;
       if (event.key === 'End') target = max;
       if (target === null) return;
@@ -400,7 +643,7 @@ const digits = '0123456789'.split('');
     window.addEventListener('resize', measure, { passive: true });
     const ro = new ResizeObserver(measure);
     ro.observe(document.body);
-    document.fonts?.ready.then(measure).catch(() => {});
+    document.fonts?.ready.then(() => { measureLetters(); measure(); }).catch(() => {});
     buildLetters();
     measure();
     draw();

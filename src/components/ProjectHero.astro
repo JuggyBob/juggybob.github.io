@@ -44,27 +44,15 @@ const isVector = hero.src.endsWith('.svg') || hero.src.endsWith('.gif');
     <StarCount project={project} />
   </div>
 
-  <div class="share-bar">
-    <span class="hud-label text-faint">Links</span>
-    <a class="hud-label" href={project.repo} target="_blank" rel="noopener noreferrer">GitHub</a>
-    <a class="hud-label" href={project.issues} target="_blank" rel="noopener noreferrer">Issues</a>
-    <a class="hud-label" href={project.releases} target="_blank" rel="noopener noreferrer">Releases</a>
-    <a class="hud-label" href={project.docs} target="_blank" rel="noopener noreferrer">Docs</a>
-  </div>
-
   {
     project.shots.length ? (
-      <figure class="project-hero__figure" data-reveal>
-        <div class="project-hero__figure-head">
-          <p class="hud-label text-muted">{project.name} · overview</p>
-          <p class="hud-label text-accent">Screenshot</p>
-        </div>
+      <figure class={`project-hero__figure ${isPortraitShot(hero.src) ? 'project-hero__figure--portrait' : ''}`} data-reveal>
         <div class={`media-frame ${isPortraitShot(hero.src) ? 'media-frame--portrait' : 'media-frame--video'}`}>
           <img
             src={hero.src}
             alt={hero.alt}
-            width={isVector ? 720 : 1400}
-            height={isVector ? 405 : 875}
+            width={isVector ? 720 : isPortraitShot(hero.src) ? 720 : 1400}
+            height={isVector ? 405 : isPortraitShot(hero.src) ? 1600 : 875}
             loading="eager"
             decoding="async"
             fetchpriority="high"
@@ -95,23 +83,20 @@ const isVector = hero.src.endsWith('.svg') || hero.src.endsWith('.gif');
   }
   .project-hero__figure {
     margin-top: 3.5rem;
-    max-width: 22rem;
+    max-width: 56rem;
     margin-inline: auto;
     border: 1px solid var(--line);
     background: var(--bg);
   }
-  .project-hero__figure-head,
+  .project-hero__figure--portrait {
+    max-width: 19rem;
+  }
   .project-hero__figure-caption {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
     padding: 0.7rem 1.25rem;
-  }
-  .project-hero__figure-head {
-    border-bottom: 1px solid var(--line);
-  }
-  .project-hero__figure-caption {
     border-top: 1px solid var(--line);
   }
   .project-hero__figure .media-frame {

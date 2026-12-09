@@ -1,5 +1,5 @@
 /**
- * Single source of truth for the nine projects on the portfolio.
+ * Single source of truth for the eleven projects on the portfolio.
  *
  * Descriptions are grounded in each repository's README, changelog, release
  * notes, documentation and genuine screenshots. Versions are refreshed from
@@ -524,6 +524,107 @@ export const projects: Project[] = [
     ],
     note: 'No releases, no graphical UI and no crates.io package. The project does not yet use semantic versioning.',
   },
+  {
+    slug: 'somnia',
+    index: '10',
+    name: 'Somnia',
+    category: 'Android · Sleep sound mixer',
+    status: 'v1.0.0 released',
+    kind: 'app',
+    tagline: 'Offline sleep sounds, mixed by you.',
+    headline: {
+      before: 'Make your own ',
+      accent: 'sleep soundscape',
+      after: ' — offline.',
+    },
+    summary:
+      'Somnia is an offline Android sound mixer for sleep, focus and relaxation, designed and maintained by Ivan with AI-assisted workflows used as tools for implementation. It synthesizes seven colour noises and ten nature soundscapes locally, layers in stereo binaural tones and audio from the device, and fades the mix out on a sleep timer — no account, no tracking, in ten languages.',
+    accent: '#8b9dff',
+    accentInk: '#10131c',
+    icon: '/img/somnia/icon.png',
+    hero: shot(
+      '/img/somnia/presets.webp',
+      'Somnia presets screen listing built-in mixes such as midnight rain and ocean dusk (UI shown in Italian).',
+      'Presets · built-in mixes for sleep and focus'
+    ),
+    shots: [
+      shot('/img/somnia/add-sound.webp', 'Somnia Add Sound screen listing colour noises, nature sounds, binaural tones and device audio (UI shown in Italian).', 'Add sound · noises, nature, tones and your files'),
+      shot('/img/somnia/binaural-beats.webp', 'Somnia binaural beats screen with four built-in presets and a frequency-difference slider.', 'Binaural beats · stereo tones for headphones'),
+      shot('/img/somnia/sleep-timer.webp', 'Somnia sleep timer sheet with 15 to 90 minute presets over the Mix screen.', 'Sleep timer · fade-out when the mix ends'),
+      shot('/img/somnia/appearance.webp', 'Somnia appearance settings showing language, theme, accent and font choices (UI shown in Italian).', 'Appearance · ten languages, themes and fonts'),
+      shot('/img/somnia/mix.webp', 'Somnia Mix home screen in its empty state with an Add Sound button (UI shown in Italian).', 'Mix · layer sounds until the room feels right'),
+    ],
+    features: [
+      feature('Procedural sound mixer', 'Seven colour noises and ten synthesized nature soundscapes — steady and light rain, distant thunder, ocean waves, flowing stream, wind, night ambience, fireplace, fan hum and train cabin — each with its own volume and shaping controls. Sounds are generated on the device; no audio files are streamed.'),
+      feature('Binaural tones', 'Stereo left and right sine tones from 40 to 600 Hz with beat differences from 0.5 to 40 Hz. Four built-in presets at 2.5, 5.5, 10 and 14 Hz plus your own savable ones. Headphones required, as stated in the app.'),
+      feature('Your own audio', 'Browse music already on the device or pick a single file with the system document picker, then layer it under the synthesized sounds.'),
+      feature('Mixing presets', 'Five built-in full mixes — Midnight Rain, Ocean Dusk, Warm Hearth, Calm Binaural Drift and Quiet Focus — plus separate user presets for whole mixes and binaural tones, stored locally.'),
+      feature('Sleep timer', '15, 30, 45, 60 or 90 minute presets, or your own minutes, with a smooth fade-out, media-session controls and pause when headphones disconnect.'),
+      feature('Private and personal', 'No account, analytics or tracking. Playback works fully offline in ten languages plus system default, with fifteen bundled offline fonts, dark and AMOLED themes, and custom accents.'),
+    ],
+    platforms: 'Android 7.0+ · portrait',
+    license: 'MIT License',
+    licenseClass: 'Open source',
+    licenseUrl: 'https://github.com/JuggyBob/Somnia/blob/main/LICENSE',
+    version: '1.0.0',
+    repo: 'https://github.com/JuggyBob/Somnia',
+    issues: 'https://github.com/JuggyBob/Somnia/issues',
+    releases: 'https://github.com/JuggyBob/Somnia/releases/latest',
+    docs: 'https://github.com/JuggyBob/Somnia/blob/main/ARCHITECTURE.md',
+    note: 'Offline playback with no account or tracking; the only network call is the GitHub release update check. Screenshots show the Italian UI.',
+  },
+  {
+    slug: 'voltlab',
+    index: '11',
+    name: 'VoltLab',
+    category: 'Android · Electronics laboratory',
+    status: 'v1.0.0 released',
+    kind: 'app',
+    tagline: 'A complete electronics laboratory in your pocket.',
+    headline: {
+      before: 'Every circuit, simulated ',
+      accent: 'live',
+      after: '.',
+    },
+    summary:
+      'VoltLab turns an Android phone into an electronics laboratory, designed and maintained by Ivan with AI-assisted workflows used as tools for implementation. Sketch IEC symbols or realistic packages on a touch grid, solve them with a native Modified Nodal Analysis engine — DC operating point, transient and AC sweep — then probe the results with virtual oscilloscopes, meters and analyzers. A 114-part library with offline formula cards sits beside 50 guided lessons, 24 troubleshooting challenges and 18 demo circuits, in eight languages.',
+    accent: '#00b4d8',
+    accentInk: '#03222c',
+    icon: '/img/voltlab/icon.png',
+    hero: shot(
+      '/img/voltlab/oscilloscope.webp',
+      'VoltLab digital oscilloscope showing cyan channel 1 and amber channel 2 waveforms with timebase and trigger controls.',
+      'Oscilloscope · dual traces, trigger and measurements'
+    ),
+    shots: [
+      shot('/img/voltlab/workbench.webp', 'VoltLab workbench with saved circuits, recent workspaces and New Circuit and Import actions.', 'Workbench · saved circuits and starter templates'),
+      shot('/img/voltlab/editor-realistic.webp', 'VoltLab circuit editor showing the same RC circuit with realistic component packages instead of schematic symbols.', 'Realistic packages · the same circuit, physical parts'),
+      shot('/img/voltlab/editor-schematic.webp', 'VoltLab schematic editor with an RC filter circuit on the CAD grid in IEC symbols.', 'Circuit editor · schematic symbols on a CAD grid'),
+      shot('/img/voltlab/bode.webp', 'VoltLab guided lesson on RC low-pass filters with an AC Bode magnitude and phase plot.', 'Analysis · AC sweep and Bode plots'),
+      shot('/img/voltlab/component-math.webp', 'VoltLab component information for a two-channel oscilloscope with its Vrms formula rendered offline.', 'Components · specs and formulas, fully offline'),
+      shot('/img/voltlab/learn.webp', 'VoltLab guided learning curriculum listing five levels of lessons and the troubleshooting lab.', 'Guided learning · fifty lessons, five levels'),
+      shot('/img/voltlab/troubleshooting.webp', 'VoltLab troubleshooting lab listing fault-finding challenges to diagnose and repair.', 'Troubleshooting · find and fix the fault'),
+      shot('/img/voltlab/demos.webp', 'VoltLab demo circuits gallery with interactive starter examples.', 'Demos · eighteen circuits to explore'),
+    ],
+    features: [
+      feature('114-part circuit canvas', 'Passives, semiconductors, integrated circuits, sources, electromechanical parts, instruments, digital logic, microcontrollers and connectors — drawn as IEC/IEEE symbols or realistic packages, with obstacle-aware wire routing, custom subcircuits and offline formula cards for every part.'),
+      feature('Native MNA simulation', 'DC operating point, transient analysis with Newton-Raphson device solving, and AC sweeps with Bode plots, plus parameter sweeps and Thévenin/Norton extraction. Voltage, current-flow and power overlays update live on the canvas.'),
+      feature('Virtual benchtop', 'A multi-channel oscilloscope with trigger, cursors and automatic measurements, a logic analyzer, FFT spectrum analyzer, frequency counter, a bench multimeter and a function generator — all probing the same live circuit.'),
+      feature('Learn by wiring', 'Fifty guided lessons across five levels from charge and Ohm’s law to practical projects, with theory, hints and quizzes, plus 24 troubleshooting challenges on faulted schematics and 18 ready-to-run demo circuits.'),
+      feature('Optional BYOK AI assistant', 'Explain, Assist or Build modes across nine providers you configure yourself, with keys held in the Android Keystore vault. It can inspect the active schematic, run analyses and propose undo-backed edits.'),
+      feature('Local, portable, personal', 'Projects, progress and preferences stay on the device — no account. Share .voltlab.json circuits, export SVG and PDF schematics and CSV data, compare snapshots, and make the lab yours with themes, 21 bundled fonts, custom accents and eight languages.'),
+    ],
+    platforms: 'Android 7.0+ · phone & tablet',
+    license: 'Apache License 2.0',
+    licenseClass: 'Open source',
+    licenseUrl: 'https://github.com/JuggyBob/VoltLab/blob/main/LICENSE',
+    version: '1.0.0',
+    repo: 'https://github.com/JuggyBob/VoltLab',
+    issues: 'https://github.com/JuggyBob/VoltLab/issues',
+    releases: 'https://github.com/JuggyBob/VoltLab/releases/latest',
+    docs: 'https://github.com/JuggyBob/VoltLab/tree/main/docs',
+    note: 'The simulator, lessons and saved projects work offline with no account. Network is used only by the optional BYOK AI assistant and the GitHub update check.',
+  },
 ];
 
 // Prefer the published GitHub release over the fallback literal.
@@ -535,7 +636,7 @@ for (const project of projects) {
 
 /** Phone captures are portrait; render them in a taller frame. */
 export const isPortraitShot = (src: string): boolean =>
-  /\/img\/(ironpulse|calcsuite|discounthunter)\//.test(src);
+  /\/img\/(ironpulse|calcsuite|discounthunter|somnia|voltlab)\//.test(src);
 
 export const bySlug = (slug: string): Project => {
   const project = projects.find((item) => item.slug === slug);

@@ -47,10 +47,10 @@ const screenNote = project.shots.length ? `${project.shots.length + 1} captures`
       <GetIt project={project} />
     </SectionFrame>
 
-    <SectionFrame index={String(Number(project.index) + 4).padStart(2, '0')} label="The others" note="Eight more projects">
+    <SectionFrame index={String(Number(project.index) + 4).padStart(2, '0')} label="The others" note="Ten more projects">
       <div class="section-head">
         <h2 class="font-display">More from the <em class="font-serif">catalogue</em>.</h2>
-        <a class="hud-label text-muted" href="/apps/">All nine projects ↗</a>
+        <a class="hud-label text-muted" href="/apps/">All eleven projects ↗</a>
       </div>
       <FamilyGrid projects={family} />
     </SectionFrame>

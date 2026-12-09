@@ -64,7 +64,6 @@ const primaryLabel =
     <a class="btn btn--primary btn--wide hud-label" href={primaryTarget} target="_blank" rel="noopener noreferrer">
       {primaryLabel}
     </a>
-    <a class="btn btn--secondary btn--wide hud-label" href={project.repo} target="_blank" rel="noopener noreferrer">Source code</a>
     <div class="link-list">
       <a href={project.repo} target="_blank" rel="noopener noreferrer">
         <span>GitHub repository</span><small>github.com</small>
@@ -82,7 +81,7 @@ const primaryLabel =
           </a>
         )
       }
-      <a href={project.licenseUrl} target="_blank" rel="noopener noreferrer" title={project.license}>
+      <a class="link-list__licence" href={project.licenseUrl} target="_blank" rel="noopener noreferrer" title={project.license}>
         <span>Licence · {project.licenseClass}</span><small>{project.license}</small>
       </a>
     </div>
@@ -108,5 +107,10 @@ const primaryLabel =
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
+  }
+  .link-list a.link-list__licence {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.2rem;
   }
 </style>

@@ -4,26 +4,23 @@ import { isPortraitShot } from '../data/projects';
 
 const { shots, start = 2 } = Astro.props as { shots: Shot[]; start?: number };
 const wideFirst = shots.length > 2 && !isPortraitShot(shots[0].src);
+const allPortrait = shots.length > 0 && shots.every((shot) => isPortraitShot(shot.src));
 ---
 
-<div class="shot-grid" data-reveal-group>
+  <div class={`shot-grid ${allPortrait ? 'shot-grid--portrait' : ''}`} data-reveal-group>
   {
     shots.map((shot, index) => {
       const vector = shot.src.endsWith('.svg') || shot.src.endsWith('.gif');
       return (
-        <figure class={`shot-figure ${(index === 0 && wideFirst) || shots.length === 1 ? 'shot-figure--wide' : ''} ${index === shots.length - 1 && wideFirst && (shots.length - 1) % 2 === 1 ? 'shot-figure--full' : ''}`} data-reveal>
-          <div class="shot-figure__head">
-            <p class="hud-label text-muted">Screenshot</p>
-            <p class="hud-label text-faint">{String(index + start).padStart(2, '0')}</p>
-          </div>
+        <figure class={`shot-figure ${(index === 0 && wideFirst) || (shots.length === 1 && !allPortrait) ? 'shot-figure--wide' : ''} ${index === shots.length - 1 && wideFirst && (shots.length - 1) % 2 === 1 ? 'shot-figure--full' : ''}`} data-reveal>
           <div class="shot-figure__frame">
             <a href={shot.src} target="_blank" rel="noopener noreferrer" aria-label={`Open full size: ${shot.caption}`}>
               <div class={`media-frame ${isPortraitShot(shot.src) ? 'media-frame--portrait' : ''}`}>
                 <img
                   src={shot.src}
                   alt={shot.alt}
-                  width={vector ? 720 : 1400}
-                  height={vector ? 405 : 875}
+                  width={vector ? 720 : isPortraitShot(shot.src) ? 720 : 1400}
+                  height={vector ? 405 : isPortraitShot(shot.src) ? 1600 : 875}
                   loading="lazy"
                   decoding="async"
                 />

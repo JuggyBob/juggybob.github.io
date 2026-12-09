@@ -1,4 +1,4 @@
-/** Canonical GitHub repositories for the nine portfolio projects. */
+/** Canonical GitHub repositories for the eleven portfolio projects. */
 export const REPOSITORIES: Record<string, string> = {
   ironpulse: 'JuggyBob/IronPulse',
   calcsuite: 'JuggyBob/CalculatorSuiteAndroid',
@@ -9,4 +9,6 @@ export const REPOSITORIES: Record<string, string> = {
   'decouple-anything': 'JuggyBob/decouple-anything',
   'repro-anything': 'JuggyBob/repro-anything',
   polymath: 'JuggyBob/polymath',
+  somnia: 'JuggyBob/Somnia',
+  voltlab: 'JuggyBob/VoltLab',
 };
