@@ -457,7 +457,7 @@ a.stars:focus-visible {
 .media-frame {
   position: relative;
   overflow: hidden;
-  background: var(--bg-sunken);
+  background: var(--bg);
   aspect-ratio: 16 / 10;
 }
 .media-frame img {
@@ -468,6 +468,11 @@ a.stars:focus-visible {
 }
 .media-frame--video {
   aspect-ratio: 16 / 9;
+}
+html.ruler-dragging,
+html.ruler-dragging * {
+  user-select: none !important;
+  -webkit-user-select: none !important;
 }
 .media-frame--portrait {
   aspect-ratio: 9 / 20;
@@ -610,7 +615,7 @@ a.stars:focus-visible {
 .mobile-nav a:not(.btn):hover,
 .mobile-nav a:not(.btn):focus-visible,
 .mobile-nav a:not(.btn)[aria-current='page'] {
-  background: var(--bg-sunken);
+  background: transparent;
   color: var(--ink-strong);
 }
 .mobile-nav a:not(.btn)[aria-current='page'] {
@@ -1044,7 +1049,6 @@ a.stars:focus-visible {
 .shot-grid {
   display: grid;
   gap: 1px;
-  background: var(--line);
   align-items: start;
 }
 .shot-grid--portrait {
@@ -1135,7 +1139,6 @@ a.stars:focus-visible {
   gap: 1px;
   background: var(--line);
   border-block: 1px solid var(--line);
-  align-items: start;
 }
 .getit__main,
 .getit__side {
