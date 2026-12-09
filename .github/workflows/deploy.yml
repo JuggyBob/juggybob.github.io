@@ -60,7 +60,8 @@ jobs:
                        apps/calcsuite/index.html apps/discount-hunter/index.html \
                        apps/codescope/index.html apps/pixelforge/index.html \
                        apps/androidforge/index.html apps/decouple-anything/index.html \
-                       apps/repro-anything/index.html apps/polymath/index.html 404.html; do
+                       apps/repro-anything/index.html apps/polymath/index.html \
+                       apps/somnia/index.html apps/voltlab/index.html 404.html; do
             if [ ! -f "$OUT/$entry" ]; then
               echo "::error::Missing expected page '$OUT/$entry' in the build output."
               exit 1
@@ -74,10 +75,10 @@ jobs:
             echo "::error::The application icons are missing from '$OUT'."
             exit 1
           fi
-          # The homepage must present all nine projects.
+          # The homepage must present all eleven projects.
           cards="$(grep -o 'class="app-card ' "$OUT/index.html" | wc -l)"
-          if [ "$cards" -ne 9 ]; then
-            echo "::error::Expected nine project cards on the homepage, found $cards."
+          if [ "$cards" -ne 11 ]; then
+            echo "::error::Expected eleven project cards on the homepage, found $cards."
             exit 1
           fi
           echo "Project cards in the build: $cards"
