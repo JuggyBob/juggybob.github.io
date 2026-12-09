@@ -61,6 +61,7 @@ import { site } from '../data/site';
 
     <div class="app-grid" style="margin-top:3rem">
       {projects.map((project) => <AppCard project={project} />)}
+      {Array.from({ length: (3 - (projects.length % 3)) % 3 }).map(() => <span class="grid-filler" aria-hidden="true"></span>)}
     </div>
   </SectionFrame>
 

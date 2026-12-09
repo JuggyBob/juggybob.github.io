@@ -7,10 +7,12 @@ interface Props {
 }
 
 const { projects } = Astro.props;
+const fillerCount = (4 - (projects.length % 4)) % 4;
 ---
 
 <div class="family-grid">
   {projects.map((project) => <AppCard project={project} />)}
+  {Array.from({ length: fillerCount }).map(() => <span class="grid-filler" aria-hidden="true"></span>)}
 </div>
 
 <style>

@@ -53,8 +53,6 @@ const digits = '0123456789'.split('');
 </div>
 
 <div class="ruler__letters-layer" aria-hidden="true">
-  <div class="ruler__pool ruler__pool--top" data-ruler-pool-top></div>
-  <div class="ruler__pool ruler__pool--bottom" data-ruler-pool-bottom></div>
   <div class="ruler__letters" data-ruler-letters></div>
 </div>
 
@@ -506,15 +504,18 @@ const digits = '0123456789'.split('');
         const rideLen = group.total * RS;
         let p = 1;
         let reverse = false;
+        let fadeBlur = 0;
         let fromPose: (i: number) => Pose;
         let toPose: (i: number) => Pose;
 
         if (group.flipP > 0) {
           if (group.flipP >= 1) {
-            const demote = wi === latestFlipped ? flipShift : 1;
-            const yLine = TOP_LINE + group.rank * QUEUE_SLOT + CURRENT_GAP * (1 - demote);
+            const isCurrent = wi === latestFlipped;
+            const demote = isCurrent ? flipShift : 1;
+            fadeBlur = demote * 8;
+            const yLine = TOP_LINE + (isCurrent ? CURRENT_GAP * (1 - demote) : 0);
             const sc = 1 - (1 - QS) * demote;
-            const al = 1 - (1 - QUEUE_ALPHA) * demote;
+            const al = 1 - demote;
             fromPose = toPose = (i) => horizPose(group, i, yLine, sc, al);
           } else {
             reverse = true;
@@ -551,6 +552,7 @@ const digits = '0123456789'.split('');
           const al = a.alpha + (b.alpha - a.alpha) * e;
           el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,-50%) rotate(${rot.toFixed(1)}deg) scale(${sc.toFixed(3)})`;
           el.style.opacity = String(clamp01(al));
+          el.style.filter = fadeBlur > 0.05 ? `blur(${fadeBlur.toFixed(1)}px)` : '';
         });
       });
 
