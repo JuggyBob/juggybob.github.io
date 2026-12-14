@@ -190,18 +190,18 @@ export const projects: Project[] = [
     accentInk: '#120626',
     icon: '/img/discounthunter/icon.png',
     hero: shot(
-      '/img/discounthunter/deals.webp',
+      '/img/discounthunter/deals-v2.webp',
       'Discount Hunter deals feed with a date calendar strip, store chips, sort menu and in-feed title search showing 1,131 deals.',
       'Deals · three stores, one daily calendar feed'
     ),
     shots: [
-      shot('/img/discounthunter/wishlist.webp', 'Discount Hunter wishlist with saved games persisted locally, cross-store pricing and bulk undoable clear.', 'Wishlist · saved locally, undoable clear'),
-      shot('/img/discounthunter/search.webp', 'Discount Hunter progressive live cross-store search ranked by relevance with wishlisted deals pinned.', 'Search · relevance-ranked across stores'),
-      shot('/img/discounthunter/detail.webp', 'Discount Hunter game detail page with swipeable trailer, screenshots, price comparison table and PC specs.', 'Detail · trailers, screenshots and store prices'),
-      shot('/img/discounthunter/appearance.webp', 'Discount Hunter appearance settings with system, light, dark and AMOLED themes, accent presets and bundled fonts.', 'Appearance · themes, accents and fifteen fonts'),
-      shot('/img/discounthunter/settings.webp', 'Discount Hunter settings sections for appearance, user preferences, diagnostics, about and support.', 'Settings · preferences and diagnostics'),
-      shot('/img/discounthunter/detail-dark.webp', 'Discount Hunter game details page in dark theme.', 'Detail · dark theme'),
-      shot('/img/discounthunter/detail-amoled.webp', 'Discount Hunter game details page in AMOLED true-black theme.', 'Detail · AMOLED true-black theme'),
+      shot('/img/discounthunter/wishlist-v2.webp', 'Discount Hunter wishlist with saved games persisted locally, cross-store pricing and bulk undoable clear.', 'Wishlist · saved locally, undoable clear'),
+      shot('/img/discounthunter/search-v2.webp', 'Discount Hunter progressive live cross-store search ranked by relevance with wishlisted deals pinned.', 'Search · relevance-ranked across stores'),
+      shot('/img/discounthunter/detail-v2.webp', 'Discount Hunter game detail page with swipeable trailer, screenshots, price comparison table and PC specs.', 'Detail · trailers, screenshots and store prices'),
+      shot('/img/discounthunter/appearance-v2.webp', 'Discount Hunter appearance settings with system, light, dark and AMOLED themes, accent presets and bundled fonts.', 'Appearance · themes, accents and fifteen fonts'),
+      shot('/img/discounthunter/settings-v2.webp', 'Discount Hunter settings sections for appearance, user preferences, diagnostics, about and support.', 'Settings · preferences and diagnostics'),
+      shot('/img/discounthunter/detail-dark-v2.webp', 'Discount Hunter game details page in dark theme.', 'Detail · dark theme'),
+      shot('/img/discounthunter/detail-amoled-v2.webp', 'Discount Hunter game details page in AMOLED true-black theme.', 'Detail · AMOLED true-black theme'),
     ],
     features: [
       feature('One daily feed', 'Discounts from three storefronts are merged and sorted, with free games floated to the top and a seven-day strip of past snapshots and upcoming Epic giveaways.'),
@@ -544,16 +544,16 @@ export const projects: Project[] = [
     accentInk: '#10131c',
     icon: '/img/somnia/icon.png',
     hero: shot(
-      '/img/somnia/presets.webp',
+      '/img/somnia/presets-110.webp',
       'Somnia presets screen listing built-in mixes such as Midnight Rain and Ocean Dusk with Sleep, Study, Relax and General tags.',
       'Presets · built-in mixes for sleep and focus'
     ),
     shots: [
-      shot('/img/somnia/add-sound.webp', 'Somnia Add Sound screen with sound search and six categories: colour noises, nature and weather, cozy home and travel, meditative harmonics, binaural tones and device audio.', 'Add sound · noises, nature, tones and your files'),
-      shot('/img/somnia/binaural-beats.webp', 'Somnia binaural beats screen with four built-in presets and a frequency-difference slider.', 'Binaural beats · stereo tones for headphones'),
-      shot('/img/somnia/sleep-timer.webp', 'Somnia sleep timer sheet with 15 to 90 minute presets over the Mix screen.', 'Sleep timer · fade-out when the mix ends'),
-      shot('/img/somnia/appearance.webp', 'Somnia appearance settings showing language, theme, accent colour, font and animation choices.', 'Appearance · ten languages, themes and fonts'),
-      shot('/img/somnia/mix.webp', 'Somnia Mix home screen in its empty state with Add sound and Surprise me actions.', 'Mix · layer sounds until the room feels right'),
+      shot('/img/somnia/add-sound-110.webp', 'Somnia Add Sound screen with sound search and six categories: colour noises, nature and weather, cozy home and travel, meditative harmonics, binaural tones and device audio.', 'Add sound · noises, nature, tones and your files'),
+      shot('/img/somnia/binaural-beats-110.webp', 'Somnia binaural beats screen with four built-in presets and a frequency-difference slider.', 'Binaural beats · stereo tones for headphones'),
+      shot('/img/somnia/sleep-timer-110.webp', 'Somnia sleep timer sheet with 15 to 90 minute presets over the Mix screen.', 'Sleep timer · fade-out when the mix ends'),
+      shot('/img/somnia/appearance-110.webp', 'Somnia appearance settings showing language, theme, accent colour, font and animation choices.', 'Appearance · ten languages, themes and fonts'),
+      shot('/img/somnia/mix-110.webp', 'Somnia Mix home screen in its empty state with Add sound and Surprise me actions.', 'Mix · layer sounds until the room feels right'),
     ],
     features: [
       feature('Procedural sound mixer', 'Thirty-six synthesized sounds in six categories: seven colour noises, fourteen nature and weather soundscapes, ten cozy home and travel ambiences, meditative harmonics, binaural tones and audio from your device, each with volume and shaping controls. Sounds are generated on the device; no audio files are streamed.'),
