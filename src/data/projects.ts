@@ -644,7 +644,10 @@ export const projects: Project[] = [
 // Prefer the published GitHub release over the fallback literal.
 for (const project of projects) {
   const release = latestReleases[project.slug];
-  if (release) project.version = release.version;
+  if (release) {
+    project.version = release.version;
+    project.status = project.status.replace(/^v[\d.]+/, 'v' + release.version);
+  }
   project.stars = latestStars[project.slug]?.count ?? null;
 }
 
