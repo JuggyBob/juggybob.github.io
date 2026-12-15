@@ -75,6 +75,13 @@ const primaryLabel =
         <span>Documentation</span><small>docs</small>
       </a>
       {
+        project.website && (
+          <a href={project.website} target="_blank" rel="noopener noreferrer">
+            <span>Project website</span><small>juggybob.github.io</small>
+          </a>
+        )
+      }
+      {
         project.crate && (
           <a href={project.crate} target="_blank" rel="noopener noreferrer">
             <span>crates.io package</span><small>rust</small>

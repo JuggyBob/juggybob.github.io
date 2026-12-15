@@ -60,6 +60,8 @@ export interface Project {
   issues: string;
   releases: string;
   docs: string;
+  /** Live project website (juggybob.github.io/<Repo>/), where published. */
+  website?: string;
   crate?: string;
   terminal?: string[];
   note?: string;
@@ -118,6 +120,7 @@ export const projects: Project[] = [
     issues: 'https://github.com/JuggyBob/IronPulse/issues',
     releases: 'https://github.com/JuggyBob/IronPulse/releases/latest',
     docs: 'https://github.com/JuggyBob/IronPulse/tree/main/docs',
+    website: 'https://juggybob.github.io/IronPulse/',
   },
   {
     slug: 'calcsuite',
@@ -169,6 +172,7 @@ export const projects: Project[] = [
     issues: 'https://github.com/JuggyBob/CalculatorSuiteAndroid/issues',
     releases: 'https://github.com/JuggyBob/CalculatorSuiteAndroid/releases/latest',
     docs: 'https://github.com/JuggyBob/CalculatorSuiteAndroid/tree/main/docs',
+    website: 'https://juggybob.github.io/CalculatorSuiteAndroid/',
     note: 'The optional AI solver, currency rates and update check are the only network-aware features; all calculators work offline.',
   },
   {
@@ -220,6 +224,7 @@ export const projects: Project[] = [
     issues: 'https://github.com/JuggyBob/DiscountHunterAndroid/issues',
     releases: 'https://github.com/JuggyBob/DiscountHunterAndroid/releases/latest',
     docs: 'https://github.com/JuggyBob/DiscountHunterAndroid/blob/main/README.md',
+    website: 'https://juggybob.github.io/DiscountHunterAndroid/',
   },
   {
     slug: 'codescope',
@@ -266,6 +271,7 @@ export const projects: Project[] = [
     issues: 'https://github.com/JuggyBob/CodeScope/issues',
     releases: 'https://github.com/JuggyBob/CodeScope/releases/latest',
     docs: 'https://github.com/JuggyBob/CodeScope/blob/main/README.md',
+    website: 'https://juggybob.github.io/CodeScope/',
     note: 'Portable build about 11 MB; installer about 65 MB; self-contained package about 68 MB.',
   },
   {
@@ -317,6 +323,7 @@ export const projects: Project[] = [
     issues: 'https://github.com/JuggyBob/PixelForge/issues',
     releases: 'https://github.com/JuggyBob/PixelForge/releases/latest',
     docs: 'https://github.com/JuggyBob/PixelForge/tree/main/docs',
+    website: 'https://juggybob.github.io/PixelForge/',
     note: 'Windows x64 only. Optional AI model downloads are large; u2netp and RNNoise are bundled.',
   },
   {
@@ -365,6 +372,7 @@ export const projects: Project[] = [
     issues: 'https://github.com/JuggyBob/AndroidForge/issues',
     releases: 'https://github.com/JuggyBob/AndroidForge/releases/latest',
     docs: 'https://github.com/JuggyBob/AndroidForge/blob/main/README.md',
+    website: 'https://juggybob.github.io/AndroidForge/',
     note: 'Verified on physical devices running custom ROMs as well as emulators. Several issues remain open in the repository.',
   },
   {
@@ -410,6 +418,7 @@ export const projects: Project[] = [
     issues: 'https://github.com/JuggyBob/decouple-anything/issues',
     releases: 'https://github.com/JuggyBob/decouple-anything/releases/latest',
     docs: 'https://github.com/JuggyBob/decouple-anything/blob/main/README.md',
+    website: 'https://juggybob.github.io/decouple-anything/',
     crate: 'https://crates.io/crates/decouple-anything',
     note: 'Version 0.1.1 is published on crates.io and as prebuilt binaries for macOS (Intel and Apple Silicon), Windows x64 and Linux x64. The repository declares MIT in package metadata but has no LICENSE file.',
     downloads: [
@@ -463,6 +472,7 @@ export const projects: Project[] = [
     issues: 'https://github.com/JuggyBob/repro-anything/issues',
     releases: 'https://github.com/JuggyBob/repro-anything/releases/latest',
     docs: 'https://docs.rs/repro-anything/0.1.1/repro_anything/',
+    website: 'https://juggybob.github.io/repro-anything/',
     crate: 'https://crates.io/crates/repro-anything',
     note: 'Version 0.1.1 is published on crates.io and as prebuilt binaries for macOS Apple Silicon, Windows x64 and Linux x64. The visual demo is a real terminal capture.',
     downloads: [
@@ -513,6 +523,7 @@ export const projects: Project[] = [
     issues: 'https://github.com/JuggyBob/polymath/issues',
     releases: 'https://github.com/JuggyBob/polymath/releases',
     docs: 'https://github.com/JuggyBob/polymath/blob/main/README.md',
+    website: 'https://juggybob.github.io/polymath/',
     terminal: [
       '# start any OpenAI-compatible local server',
       'llama-server -m model.gguf -c 32768 --port 8080',
@@ -572,6 +583,7 @@ export const projects: Project[] = [
     issues: 'https://github.com/JuggyBob/Somnia/issues',
     releases: 'https://github.com/JuggyBob/Somnia/releases/latest',
     docs: 'https://github.com/JuggyBob/Somnia/blob/main/ARCHITECTURE.md',
+    website: 'https://juggybob.github.io/Somnia/',
     note: 'Offline playback with no account or tracking; the only network call is the GitHub release update check.',
   },
   {
@@ -624,6 +636,7 @@ export const projects: Project[] = [
     issues: 'https://github.com/JuggyBob/VoltLab/issues',
     releases: 'https://github.com/JuggyBob/VoltLab/releases/latest',
     docs: 'https://github.com/JuggyBob/VoltLab/tree/main/docs',
+    website: 'https://juggybob.github.io/VoltLab/',
     note: 'The simulator, lessons and saved projects work offline with no account. Network is used only by the optional BYOK AI assistant and the GitHub update check.',
   },
 ];

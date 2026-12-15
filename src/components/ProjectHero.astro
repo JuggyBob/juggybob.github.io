@@ -26,6 +26,9 @@ const isVector = hero.src.endsWith('.svg') || hero.src.endsWith('.gif');
   <div class="project-hero__actions">
     <a class="btn btn--primary hud-label" href="#get-it">Get {project.name}</a>
     <a class="btn btn--secondary hud-label" href={project.repo} target="_blank" rel="noopener noreferrer">View source</a>
+    {project.website && (
+      <a class="btn btn--secondary hud-label" href={project.website} target="_blank" rel="noopener noreferrer">Website</a>
+    )}
     <a class="btn btn--secondary hud-label" href={project.issues} target="_blank" rel="noopener noreferrer">Report an issue</a>
     <a class="btn btn--secondary hud-label" href={project.docs} target="_blank" rel="noopener noreferrer">Documentation</a>
     {project.crate && (
