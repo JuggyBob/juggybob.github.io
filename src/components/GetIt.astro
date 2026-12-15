@@ -1,7 +1,9 @@
 ---
 import type { Project } from '../data/projects';
+import { REPOSITORIES } from '../data/repositories';
 
 const { project } = Astro.props as { project: Project };
+const repoSlug = REPOSITORIES[project.slug];
 
 const label =
   project.kind === 'app'
@@ -56,12 +58,12 @@ const primaryLabel =
         ))
       }
     </ul>
-    {project.note && <p class="hud-label text-faint" style="margin-top:1.5rem">{project.note}</p>}
+    {project.note && <p class="hud-label text-faint" style="margin-top:1.5rem" data-rel-note={repoSlug}>{project.note}</p>}
   </div>
 
   <div class="getit__side" data-reveal>
-    <p class="hud-label text-faint">{project.version === 'unversioned' ? 'No semantic version' : `Version ${project.version}`}</p>
-    <a class="btn btn--primary btn--wide hud-label" href={primaryTarget} target="_blank" rel="noopener noreferrer">
+    <p class="hud-label text-faint" data-rel-version={repoSlug}>{project.version === 'unversioned' ? 'No semantic version' : `Version ${project.version}`}</p>
+    <a class="btn btn--primary btn--wide hud-label" href={primaryTarget} data-rel-release={repoSlug} target="_blank" rel="noopener noreferrer">
       {primaryLabel}
     </a>
     <div class="link-list">

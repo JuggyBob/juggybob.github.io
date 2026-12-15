@@ -222,5 +222,140 @@ const jsonLd = JSON.stringify({
         setTimeout(run, 0);
       }
     </script>
+
+    <script>
+      // Live release versions. The build renders a snapshot; this refreshes
+      // it from releases/latest so a release published after the last deploy
+      // shows correctly immediately. Cached for an hour; the build snapshot
+      // remains the fallback when GitHub is unreachable.
+      const REL_TTL = 60 * 60 * 1000;
+      const REL_KEY = 'jb:releases:v1';
+      let relCache: Record<string, any> = {};
+      try {
+        relCache = JSON.parse(localStorage.getItem(REL_KEY) || '{}');
+      } catch {}
+      const saveRel = () => {
+        try {
+          localStorage.setItem(REL_KEY, JSON.stringify(relCache));
+        } catch {}
+      };
+      interface RelInfo {
+        tag: string;
+        version: string;
+        url: string;
+        assets: { name: string; url: string }[];
+      }
+      const loadRel = async (repo: string): Promise<RelInfo | null> => {
+        const hit = relCache[repo];
+        if (hit && hit.tag && Date.now() - hit.at < REL_TTL) return hit as RelInfo;
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 6000);
+        try {
+          const response = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
+            headers: { Accept: 'application/vnd.github+json' },
+            credentials: 'omit',
+            cache: 'default',
+            signal: controller.signal,
+          });
+          if (!response.ok) return null;
+          const data: any = await response.json();
+          const tag = String(data.tag_name || '');
+          if (!tag) return null;
+          const info: RelInfo = {
+            tag,
+            version: tag.replace(/^v/i, ''),
+            url: data.html_url || `https://github.com/${repo}/releases/tag/${tag}`,
+            assets: (data.assets || []).map((a: any) => ({ name: a.name, url: a.browser_download_url })),
+          };
+          relCache[repo] = { ...info, at: Date.now() };
+          saveRel();
+          return info;
+        } catch {
+          return null;
+        } finally {
+          clearTimeout(timer);
+        }
+      };
+      const runRel = async () => {
+        const versionEls = [...document.querySelectorAll<HTMLElement>('[data-rel-version]')];
+        const statusEls = [...document.querySelectorAll<HTMLElement>('[data-rel-status]')];
+        const noteEls = [...document.querySelectorAll<HTMLElement>('[data-rel-note]')];
+        const releaseEls = [...document.querySelectorAll<HTMLAnchorElement>('[data-rel-release]')];
+        const repos = new Set<string>();
+        versionEls.forEach((el) => el.dataset.relVersion && repos.add(el.dataset.relVersion));
+        statusEls.forEach((el) => el.dataset.relStatus && repos.add(el.dataset.relStatus));
+        noteEls.forEach((el) => el.dataset.relNote && repos.add(el.dataset.relNote));
+        releaseEls.forEach((el) => el.dataset.relRelease && repos.add(el.dataset.relRelease));
+        document.querySelectorAll<HTMLAnchorElement>('a[href*="/releases/"]').forEach((a) => {
+          const m = a.href.match(/github\.com\/([^/]+\/[^/]+)\/releases\//i);
+          if (m) repos.add(m[1]);
+        });
+        if (!repos.size) return;
+        const infos = new Map<string, RelInfo>();
+        await Promise.all(
+          [...repos].map(async (repo) => {
+            const info = await loadRel(repo);
+            if (info) infos.set(repo.toLowerCase(), info);
+          })
+        );
+        const infoFor = (repo: string | undefined) =>
+          repo ? infos.get(repo.toLowerCase()) : undefined;
+        versionEls.forEach((el) => {
+          const info = infoFor(el.dataset.relVersion);
+          if (info && el.textContent?.trim().startsWith('Version')) {
+            el.textContent = `Version ${info.version}`;
+          }
+        });
+        statusEls.forEach((el) => {
+          const info = infoFor(el.dataset.relStatus);
+          if (info) el.textContent = el.textContent?.replace(/v[\d.]+/, `v${info.version}`);
+        });
+        noteEls.forEach((el) => {
+          const info = infoFor(el.dataset.relNote);
+          if (info) el.textContent = el.textContent?.replace(/\d+\.\d+\.\d+/, info.version);
+        });
+        releaseEls.forEach((el) => {
+          const info = infoFor(el.dataset.relRelease);
+          if (info) el.href = info.url;
+        });
+        // Other status-led texts (e.g. the highlights frame note): detail
+        // pages describe exactly one project, so this is unambiguous there.
+        if (repos.size === 1 && infos.size === 1) {
+          const only = [...infos.values()][0];
+          document.querySelectorAll<HTMLElement>('span, p, li, dt, dd').forEach((el) => {
+            if (el.children.length > 0) return;
+            const t = el.textContent?.trim() || '';
+            if (/^v\d+\.\d+\.\d+\b/.test(t)) {
+              el.textContent = el.textContent?.replace(/v[\d.]+/, `v${only.version}`);
+            }
+          });
+        }
+        // Pinned release hrefs in the build snapshot fallbacks.
+        document.querySelectorAll<HTMLAnchorElement>('a[href]').forEach((a) => {
+          const m = a.href.match(
+            /^https:\/\/github\.com\/([^/]+\/[^/]+)\/releases\/(download|tag)\/([^/]+)(?:\/(.+))?$/i
+          );
+          if (!m) return;
+          const info = infos.get(m[1].toLowerCase());
+          if (!info) return;
+          if (m[2].toLowerCase() === 'tag') {
+            a.href = info.url;
+            return;
+          }
+          const file = decodeURIComponent(m[4] || '');
+          const swapped = file.replace(/\d+\.\d+\.\d+/, info.version);
+          const asset =
+            info.assets.find((x) => x.name === swapped) || info.assets.find((x) => x.name === file);
+          a.href = asset
+            ? asset.url
+            : `https://github.com/${m[1]}/releases/download/${info.tag}/${swapped}`;
+        });
+      };
+      if ('requestIdleCallback' in window) {
+        (window as any).requestIdleCallback(runRel, { timeout: 2000 });
+      } else {
+        setTimeout(runRel, 0);
+      }
+    </script>
   </body>
 </html>

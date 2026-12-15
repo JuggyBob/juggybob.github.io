@@ -3,8 +3,10 @@ import type { Project } from '../data/projects';
 import { isPortraitShot } from '../data/projects';
 import TerminalPanel from './TerminalPanel.astro';
 import StarCount from './StarCount.astro';
+import { REPOSITORIES } from '../data/repositories';
 
 const { project } = Astro.props as { project: Project };
+const repoSlug = REPOSITORIES[project.slug];
 const hero = project.hero;
 const isVector = hero.src.endsWith('.svg') || hero.src.endsWith('.gif');
 ---
@@ -41,7 +43,7 @@ const isVector = hero.src.endsWith('.svg') || hero.src.endsWith('.gif');
     <span>·</span>
     <span>{project.kind === 'app' ? 'Android app' : project.kind === 'desktop' ? 'Desktop app' : project.kind === 'cli' ? 'CLI + MCP' : 'Evaluation harness'}</span>
     <span>·</span>
-    <span>{project.status}</span>
+    <span data-rel-status={repoSlug}>{project.status}</span>
     <span>·</span>
     <span class="badge badge--accent" title={project.license}>{project.licenseClass}</span>
     <StarCount project={project} />
