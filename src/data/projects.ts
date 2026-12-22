@@ -690,6 +690,7 @@ export const projects: Project[] = [
     issues: 'https://github.com/JuggyBob/MLForge/issues',
     releases: 'https://github.com/JuggyBob/MLForge/releases',
     docs: 'https://github.com/JuggyBob/MLForge#readme',
+    website: 'https://juggybob.github.io/MLForge/',
     note: 'Every lesson, lab, drill and review queue works offline with no account. The optional AI tutor and the GitHub update check are the only network features.',
   },
 ];
