@@ -1,5 +1,5 @@
 /**
- * Single source of truth for the eleven projects on the portfolio.
+ * Single source of truth for the twelve projects on the portfolio.
  *
  * Descriptions are grounded in each repository's README, changelog, release
  * notes, documentation and genuine screenshots. Versions are refreshed from
@@ -639,6 +639,59 @@ export const projects: Project[] = [
     website: 'https://juggybob.github.io/VoltLab/',
     note: 'The simulator, lessons and saved projects work offline with no account. Network is used only by the optional BYOK AI assistant and the GitHub update check.',
   },
+  {
+    slug: 'mlforge',
+    index: '12',
+    name: 'ML Forge',
+    category: 'Android · ML study lab',
+    status: 'Coming soon',
+    kind: 'app',
+    tagline: 'Math, NumPy and machine learning practice that runs offline.',
+    headline: {
+      before: 'From calculus to transformers, ',
+      accent: 'offline',
+      after: '.',
+    },
+    summary:
+      'An offline-first study lab for the math behind machine learning: a full curriculum from linear algebra, calculus, probability and statistics through optimisation, classical ML, neural networks and transformers. Lessons render LaTeX natively, 66 NumPy exercises run in a bundled on-device runtime, and spaced-repetition review, visual autograd labs, tensor-shape drills and Feynman-mode checks keep it all in memory. No ads, account or tracking; AI tutoring is optional with your own key.',
+    accent: '#14b8a6',
+    accentInk: '#042f2e',
+    icon: '/img/mlforge/icon.png',
+    hero: shot(
+      '/img/mlforge/home.webp',
+      'ML Forge home dashboard with the daily review queue, streak and next lesson.',
+      'Home · daily review queue and next lesson'
+    ),
+    shots: [
+      shot('/img/mlforge/prerequisite-map.webp', 'ML Forge curriculum prerequisite map showing how topics connect.', 'Curriculum · the prerequisite map'),
+      shot('/img/mlforge/lesson.webp', 'ML Forge lesson reader with a natively rendered LaTeX equation.', 'Lessons · native LaTeX, fully offline'),
+      shot('/img/mlforge/numpy-editor.webp', 'ML Forge NumPy lab Python editor with syntax highlighting, line numbers and snippet bar.', 'NumPy lab · the mobile Python editor'),
+      shot('/img/mlforge/numpy-output.webp', 'ML Forge NumPy lab test output showing structured results and array shapes.', 'NumPy lab · structured test output'),
+      shot('/img/mlforge/autograd-lab.webp', 'ML Forge live autograd and computational graph lab.', 'Visual labs · autograd, live'),
+      shot('/img/mlforge/shape-drills.webp', 'ML Forge tensor shape drills with broadcasting and matmul exercises.', 'Tensor shapes · quick drills'),
+      shot('/img/mlforge/feynman.webp', 'ML Forge Feynman mode asking you to explain a concept back in plain English.', 'Feynman mode · explain it back'),
+      shot('/img/mlforge/ai-tutor.webp', 'ML Forge optional AI tutor answering a question about the current lesson.', 'AI tutor · optional, bring your own key'),
+      shot('/img/mlforge/settings.webp', 'ML Forge settings with appearance, updater and support options.', 'Settings · themes, fonts and updates'),
+    ],
+    features: [
+      feature('Math-to-ML curriculum', 'A structured path from linear algebra, calculus, probability and statistics through optimisation, classical ML, neural networks, transformers and modern AI engineering, with a visual prerequisite map and a glossary.'),
+      feature('Practice by doing', '66 hands-on NumPy exercises in a bundled on-device runtime, bug-hunt challenges that train you to catch shape and broadcasting mistakes, tensor-shape drills and a step-by-step derivation builder.'),
+      feature('Make it stick', 'SM-2-style spaced repetition with flashcards, quizzes, a unified daily review queue, Feynman-mode explanations and misconception checks that catch the classic exam traps.'),
+      feature('Interactive visual labs', 'Tweak parameters and watch the math respond in the autograd and computational-graph lab, the math visualisations and the ML algorithm labs.'),
+      feature('Optional AI tutor', 'Bring your own provider key or a local OpenAI-compatible endpoint for context-aware hints, breakdowns of failing tests and generated study material. Every core lesson, lab and review works without it.'),
+      feature('Private and comfortable', 'No ads, paywalls, accounts or tracking. Room and DataStore keep progress on the device with local backup and import, in eight languages, fifteen offline fonts, Light/Dark/AMOLED themes and full reduced-motion support.'),
+    ],
+    platforms: 'Android 7.0+ · portrait',
+    license: 'MIT License',
+    licenseClass: 'Open source',
+    licenseUrl: 'https://github.com/JuggyBob/MLForge/blob/main/LICENSE',
+    version: 'unversioned',
+    repo: 'https://github.com/JuggyBob/MLForge',
+    issues: 'https://github.com/JuggyBob/MLForge/issues',
+    releases: 'https://github.com/JuggyBob/MLForge/releases',
+    docs: 'https://github.com/JuggyBob/MLForge#readme',
+    note: 'Every lesson, lab, drill and review queue works offline with no account. The optional AI tutor and the GitHub update check are the only network features.',
+  },
 ];
 
 // Prefer the published GitHub release over the fallback literal.
@@ -653,7 +706,7 @@ for (const project of projects) {
 
 /** Phone captures are portrait; render them in a taller frame. */
 export const isPortraitShot = (src: string): boolean =>
-  /\/img\/(ironpulse|calcsuite|discounthunter|somnia|voltlab)\//.test(src);
+  /\/img\/(ironpulse|calcsuite|discounthunter|somnia|voltlab|mlforge)\//.test(src);
 
 export const bySlug = (slug: string): Project => {
   const project = projects.find((item) => item.slug === slug);

@@ -101,6 +101,7 @@
 .app-polymath { --app: #f59e0b; --app-ink: #451a03; }
 .app-somnia { --app: #8b9dff; --app-ink: #10131c; }
 .app-voltlab { --app: #00b4d8; --app-ink: #03222c; }
+.app-mlforge { --app: #14b8a6; --app-ink: #042f2e; }
 
 /* Contrast-safe accent ink for each project in the dark theme. */
 [data-theme='dark'] .app-ironpulse { --app-ink: #7cf0a0; }
@@ -114,6 +115,7 @@
 [data-theme='dark'] .app-polymath { --app-ink: #fbbf24; }
 [data-theme='dark'] .app-somnia { --app-ink: #b9c4ff; }
 [data-theme='dark'] .app-voltlab { --app-ink: #4cc9e8; }
+[data-theme='dark'] .app-mlforge { --app-ink: #5eead4; }
 
 *,
 *::before,
