@@ -182,12 +182,9 @@ const jsonLd = JSON.stringify({
               </div>
             )}
           </div>
-        ) : (
-          <figure class="post-hero">
-            <img src={image} alt={heroAlt ?? title} loading="eager" />
-          </figure>
-        )
-      }
+        ) : null}
+      {/* No media at all -> no hero block. The og-card still serves as
+          og:image/Discover fallback via metadata, just not displayed. */}
 
       <div class="post-prose">
         <Content />

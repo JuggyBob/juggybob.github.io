@@ -3,8 +3,6 @@ title: "Welcome to the Journal"
 description: "Announcements, release notes and build stories from twelve independent software projects — now published as proper articles."
 pubDate: 2026-12-31
 tags: ["site", "meta"]
-heroImage: "/img/og-card.png"
-heroAlt: "JuggyBob — twelve independent software projects"
 ---
 
 This is the first entry in the Journal — a new section of this site where
