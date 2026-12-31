@@ -11,6 +11,7 @@ interface Props {
   image?: string;
   canonical?: string;
   noindex?: boolean;
+  type?: string;
 }
 
 const {
@@ -19,6 +20,7 @@ const {
   image = '/img/og-card.png',
   canonical = Astro.url.pathname === '/' ? '/' : Astro.url.pathname,
   noindex = false,
+  type: ogType = 'website',
 } = Astro.props;
 
 const canonicalUrl = new URL(canonical, site.url).href;
@@ -41,10 +43,10 @@ const jsonLd = JSON.stringify({
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
-    {noindex && <meta name="robots" content="noindex" />}
+    {noindex ? <meta name="robots" content="noindex" /> : <meta name="robots" content="max-image-preview:large" />}
     <meta name="theme-color" content="#101014" data-theme-color />
 
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />

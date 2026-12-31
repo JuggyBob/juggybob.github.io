@@ -1,0 +1,15 @@
+---
+import JournalList from '../../components/JournalList.astro';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths({ paginate }: any) {
+  const posts = (await getCollection('announcements', ({ data }) => !data.draft)).sort(
+    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+  );
+  return paginate(posts, { pageSize: 5 });
+}
+
+const { page } = Astro.props as any;
+---
+
+<JournalList page={page} sort="new" basePath="/announcements/" />
