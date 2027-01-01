@@ -168,7 +168,11 @@ const hasArt = (data: any) => !!(data.heroImage || data.images?.length);
     </div>
   </SectionFrame>
 
-  <style>
+  <!-- is:global is REQUIRED here: search-result cards are created by
+       JS at runtime and never receive Astro's scoped-style cid
+       attribute, so scoped rules would miss them entirely. All class
+       names are journal-* prefixed, so global scope is safe. -->
+  <style is:global>
     .journal-head { margin-bottom: 2rem; }
     .journal-head .lede { margin-top: 1.5rem; max-width: 38rem; }
 
