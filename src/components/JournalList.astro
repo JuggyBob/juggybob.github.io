@@ -22,6 +22,9 @@ const readingTime = (body = '') => {
   return `${Math.max(1, Math.round(words / 200))} min read`;
 };
 const pageHref = (n: number) => (n === 1 ? basePath : `${basePath}${n}/`);
+// Posts without any art of their own get a text-only card (title-led)
+// instead of borrowing the site og-card as a fake preview.
+const hasArt = (data: any) => !!(data.heroImage || data.images?.length);
 ---
 
 <BaseLayout
@@ -62,14 +65,16 @@ const pageHref = (n: number) => (n === 1 ? basePath : `${basePath}${n}/`);
     <div id="journal-browse">
       {
         featured && (
-          <a class="journal-featured" href={`/announcements/${featured.id}/`} data-reveal>
-            <span class="journal-featured__media">
-              <img
-                src={cardImageFor(featured.data)}
-                alt={featured.data.heroAlt ?? featured.data.title}
-                loading="eager"
-              />
-            </span>
+          <a class:list={['journal-featured', !hasArt(featured.data) && 'journal-featured--textonly']} href={`/announcements/${featured.id}/`} data-reveal>
+            {hasArt(featured.data) && (
+              <span class="journal-featured__media">
+                <img
+                  src={cardImageFor(featured.data)}
+                  alt={featured.data.heroAlt ?? featured.data.title}
+                  loading="eager"
+                />
+              </span>
+            )}
             <span class="journal-featured__meta">
               <span class="hud-label text-faint">{fmtDate(featured.data.pubDate)} · {readingTime(featured.body)}</span>
             </span>
@@ -89,14 +94,16 @@ const pageHref = (n: number) => (n === 1 ? basePath : `${basePath}${n}/`);
 
       <div class="journal-list">
         {rest.map((post: any) => (
-          <a class="journal-row" href={`/announcements/${post.id}/`} data-reveal>
-            <span class="journal-featured__media">
-              <img
-                src={cardImageFor(post.data)}
-                alt=""
-                loading="lazy"
-              />
-            </span>
+          <a class:list={['journal-row', !hasArt(post.data) && 'journal-row--textonly']} href={`/announcements/${post.id}/`} data-reveal>
+            {hasArt(post.data) && (
+              <span class="journal-featured__media">
+                <img
+                  src={cardImageFor(post.data)}
+                  alt=""
+                  loading="lazy"
+                />
+              </span>
+            )}
             <span class="journal-row__meta-line hud-label text-faint">
               {fmtDate(post.data.pubDate)} · {readingTime(post.body)}
             </span>
@@ -347,6 +354,15 @@ const pageHref = (n: number) => (n === 1 ? basePath : `${basePath}${n}/`);
     .journal-page-num.is-active { background: var(--invert-bg); color: var(--invert-fg); border-color: var(--invert-bg); }
 
     .journal-results-none { color: var(--muted); padding: 1.5rem 0; }
+    /* Search containers toggle via the hidden attribute — never let
+       a display rule override it. */
+    #journal-browse[hidden],
+    #journal-results[hidden],
+    #journal-results-none[hidden] { display: none !important; }
+    /* Text-only cards (no art of their own): no media block, meta
+       line sits flush at the top. */
+    .journal-featured--textonly .journal-featured__meta { margin-top: 0; }
+    .journal-row--textonly .journal-row__meta-line { margin-top: 0; }
 
     @media (max-width: 640px) {
       .journal-pagination__row { flex-wrap: wrap; }
@@ -368,16 +384,18 @@ const pageHref = (n: number) => (n === 1 ? basePath : `${basePath}${n}/`);
 
     const renderRow = (post) => {
       const a = document.createElement('a');
-      a.className = 'journal-row';
+      a.className = 'journal-row' + (post.hasArt ? '' : ' journal-row--textonly');
       a.href = baseUrl.replace(/\/$/, '') + post.url;
 
       const media = document.createElement('span');
       media.className = 'journal-featured__media';
-      const img = document.createElement('img');
-      img.src = baseUrl.replace(/\/$/, '') + (post.heroImage ?? '/img/og-card.png');
-      img.alt = '';
-      img.loading = 'lazy';
-      media.appendChild(img);
+      if (post.hasArt) {
+        const img = document.createElement('img');
+        img.src = baseUrl.replace(/\/$/, '') + (post.heroImage ?? '/img/og-card.png');
+        img.alt = '';
+        img.loading = 'lazy';
+        media.appendChild(img);
+      }
 
       const metaLine = document.createElement('span');
       metaLine.className = 'journal-row__meta-line hud-label text-faint';
@@ -395,7 +413,8 @@ const pageHref = (n: number) => (n === 1 ? basePath : `${basePath}${n}/`);
       read.className = 'journal-read';
       read.textContent = 'Read the announcement →';
 
-      a.append(media, metaLine);
+      if (post.hasArt) a.appendChild(media);
+      a.appendChild(metaLine);
       if (post.tags.length) {
         const tags = document.createElement('span');
         tags.className = 'journal-tags';

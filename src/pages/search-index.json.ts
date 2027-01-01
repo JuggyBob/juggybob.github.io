@@ -17,6 +17,7 @@ export const GET: APIRoute = async () => {
       updatedDate: post.data.updatedDate?.toISOString() ?? null,
       tags: post.data.tags,
       heroImage: cardImageFor(post.data),
+      hasArt: !!(post.data.heroImage || post.data.images?.length),
       url: `/announcements/${post.id}/`,
       reading: `${Math.max(1, Math.round(words / 200))} min read`,
       // Plain-text body excerpt for full-text-ish search (first ~1500 chars).
