@@ -10,7 +10,6 @@ export const site = {
   youtubeMain: 'https://youtube.com/@juggybob',
   youtubeCoding: 'https://youtube.com/@juggycode',
   discord: 'https://discord.com/users/832759800076959785',
-  linkedin: 'https://www.linkedin.com/in/ivan-bizimoski-39442143a/',
   email: 'coding.ivan2010@gmail.com',
   url: 'https://juggybob.github.io',
 } as const;
